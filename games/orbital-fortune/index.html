@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbital Fortune - Space Idle Tycoon</title>
+<meta name="claude:search" content="Orbital Fortune is a space-themed idle tycoon game played entirely with buttons. Credits flow in automatically while you buy generators and upgrades, then rebirth through three prestige layers (Rebirth, Galaxy Jump, Big Bang) for permanent multipliers. Collect pets, unlock achievements, claim daily rewards and catch timed events. Dark starfield look, similar to Roblox style rebirth simulators and incremental or clicker idle games.">
+<style>
+:root{
+  --bg0:#04050d;--bg1:#0a0f2a;--panel:rgba(16,20,48,.72);--panel2:rgba(26,32,72,.72);
+  --line:rgba(130,150,255,.2);--txt:#e8ecff;--dim:#8f9bd0;--cyan:#52e1ff;--violet:#b983ff;--gold:#ffcd4a;--green:#5be38a;--red:#ff6b86;--pink:#ff5fa2;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background-attachment:fixed;min-height:100%}
+html,body{margin:0;min-height:100vh;background:radial-gradient(1200px 800px at 70% -10%,#1a1250 0%,transparent 60%),radial-gradient(900px 700px at 0% 100%,#0b2a52 0%,transparent 55%),var(--bg0);color:var(--txt);font-family:'Trebuchet MS','Segoe UI',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.35}
+body{overflow-x:hidden;background:transparent}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:10px 12px 40px}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:disabled{cursor:not-allowed}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px}
+.brand{font-weight:800;letter-spacing:.5px;font-size:20px;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.brand small{font-weight:600;color:var(--dim);-webkit-text-fill-color:var(--dim);font-size:12px;margin-left:6px}
+.pills{display:flex;gap:8px;align-items:center}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:700;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.pill.btn{cursor:pointer}
+.pill.btn:hover{border-color:var(--cyan)}
+#saveDot{width:8px;height:8px;border-radius:50%;background:#2c3568;transition:background .3s}
+#saveDot.on{background:var(--green)}
+
+/* hero */
+.hero{position:relative;display:grid;grid-template-columns:220px 1fr;gap:10px;align-items:center;background:linear-gradient(135deg,rgba(40,30,100,.55),rgba(10,40,90,.45));border:1px solid var(--line);border-radius:20px;padding:12px 16px;overflow:hidden;margin-top:6px}
+.planet-wrap{position:relative;width:200px;height:200px;margin:auto}
+.planet{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#9be9ff 0%,#3b86ff 35%,#2a2a9a 70%,#0d0f40 100%);box-shadow:0 0 40px 6px rgba(80,160,255,.45),inset -10px -10px 24px rgba(0,0,30,.6)}
+.planet::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(8deg,transparent 0 9px,rgba(255,255,255,.07) 9px 12px)}
+.orbit{position:absolute;left:50%;top:50%;border:1px dashed rgba(150,170,255,.18);border-radius:50%;animation:spin linear infinite;display:none}
+.orbit .sat{position:absolute;left:50%;top:-10px;margin-left:-10px;font-size:16px;line-height:20px;width:20px;text-align:center;filter:drop-shadow(0 0 4px rgba(120,200,255,.8))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-main{min-width:0}
+.cr-label{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:2px}
+.credits{font-size:clamp(30px,6vw,52px);font-weight:900;line-height:1.05;text-shadow:0 0 24px rgba(82,225,255,.35);word-break:break-all}
+.credits .cur{color:var(--gold)}
+.ips{font-size:clamp(16px,3vw,22px);color:var(--cyan);font-weight:700;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:rgba(10,14,40,.7);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--dim);white-space:nowrap}
+.chip b{color:var(--txt)}
+.chip.sd{border-color:rgba(255,205,74,.4)} .chip.dm{border-color:rgba(185,131,255,.5)} .chip.q{border-color:rgba(255,95,162,.5)} .chip.ev{border-color:rgba(91,227,138,.6);box-shadow:0 0 10px rgba(91,227,138,.25)}
+.float{position:absolute;left:0;top:0;pointer-events:none;font-weight:800;color:var(--gold);text-shadow:0 0 10px rgba(255,205,74,.6);animation:rise 2.2s ease-out forwards;white-space:nowrap}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}15%{opacity:1}to{opacity:0;transform:translateY(-70px)}}
+
+/* event bar */
+.evbar{margin-top:8px;border-radius:12px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
+.evbar.active{border-color:rgba(91,227,138,.7);background:linear-gradient(90deg,rgba(40,120,80,.35),rgba(30,60,120,.35));box-shadow:0 0 18px rgba(91,227,138,.2)}
+.evbar b{color:var(--green)}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px 0 8px;margin-top:6px;scrollbar-width:none;background:linear-gradient(180deg,rgba(4,5,13,.95) 70%,transparent)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;color:var(--dim);position:relative;transition:.15s}
+.tab:hover{color:var(--txt);border-color:rgba(130,150,255,.5)}
+.tab.on{color:#fff;background:linear-gradient(135deg,#3a47c9,#7a3fc9);border-color:transparent;box-shadow:0 0 16px rgba(110,100,255,.45)}
+.tab .dot{position:absolute;right:5px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);display:none}
+.tab.alert .dot{display:block}
+.panel{display:none;animation:fade .2s}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+
+/* generic cards/buttons */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;backdrop-filter:blur(4px)}
+.card h3{margin:0 0 6px;font-size:17px}
+.muted{color:var(--dim)}
+.small{font-size:12.5px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.btn{background:linear-gradient(135deg,#2f6bff,#7a45ff);border-radius:10px;padding:8px 14px;font-weight:800;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .08s,filter .15s}
+.btn:hover:not(:disabled){filter:brightness(1.15)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{background:#262c58;color:#6670a8;box-shadow:none}
+.btn.gold{background:linear-gradient(135deg,#ffb02e,#ff7a3d);color:#2a1300}
+.btn.gold:disabled{background:#3a3550;color:#7d7898}
+.btn.green{background:linear-gradient(135deg,#25b873,#1c8fb8)}
+.btn.red{background:linear-gradient(135deg,#d83a64,#a02a8c)}
+.btn.ghost{background:rgba(255,255,255,.07);box-shadow:none;border:1px solid var(--line)}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));border-radius:99px;transition:width .25s}
+.seg{display:flex;gap:6px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
+.seg button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 14px;font-weight:800;color:var(--dim)}
+.seg button.on{background:linear-gradient(135deg,#2f6bff,#7a45ff);color:#fff;border-color:transparent}
+
+/* generators */
+.gen{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;transition:border-color .2s}
+.gen.afford{border-color:rgba(82,225,255,.45)}
+.gen.locked{opacity:.45;filter:grayscale(.6)}
+.g-icon{font-size:34px;text-align:center;filter:drop-shadow(0 0 8px rgba(120,180,255,.5))}
+.g-top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.g-top b{font-size:16px}
+.g-count{color:var(--cyan);font-weight:800}
+.g-sub{color:var(--dim);font-size:12.5px;margin:2px 0 4px}
+.g-sub em{color:var(--gold);font-style:normal;font-weight:700}
+.g-mile{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim)}
+.g-mile .bar{flex:0 0 110px;height:6px}
+.g-ups{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.up{border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--dim)}
+.up.can{background:rgba(185,131,255,.2);border-color:var(--violet);color:#fff}
+.up.can:hover{filter:brightness(1.25)}
+.up.done{background:rgba(91,227,138,.12);border-color:rgba(91,227,138,.5);color:var(--green)}
+.buy{min-width:128px;border-radius:12px;padding:8px 10px;background:#262c58;color:#7e89c4;font-weight:800;text-align:center;line-height:1.2;border:1px solid var(--line)}
+.buy.ok{background:linear-gradient(135deg,#2f6bff,#7a45ff);color:#fff;border-color:transparent;box-shadow:0 0 14px rgba(90,100,255,.45)}
+.buy.ok:hover{filter:brightness(1.15)}
+.buy .b-c{display:block;font-size:12.5px;opacity:.9;font-weight:700}
+
+/* research */
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.rs{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:6px}
+.rs.done{opacity:.55;border-color:rgba(91,227,138,.4)}
+.rs.far{opacity:.5}
+.rs b{font-size:15px}
+
+/* shops */
+.tree{overflow-x:auto;padding:6px 2px 12px;margin-top:10px}
+.tree-in{position:relative;margin:0 auto}
+.tree svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.tree path{fill:none;stroke:rgba(130,150,255,.28);stroke-width:3;stroke-linecap:round;transition:stroke .3s}
+.tree path.lit{stroke:var(--cyan);filter:drop-shadow(0 0 4px rgba(82,225,255,.8))}
+.tnode{position:absolute;width:152px;height:112px;overflow:hidden;justify-content:space-between;padding:7px 8px;gap:2px}
+.tnode b{font-size:12.5px;line-height:1.15}
+.tnode .small{font-size:10.5px;line-height:1.2}
+.tnode.gennode{border-color:rgba(82,225,255,.4)}
+.tnode .btn.buy2{background:linear-gradient(135deg,#1c8fb8,#2f6bff)}
+.tnode.locked{opacity:.42;filter:grayscale(.7)}
+.tnode.root{border-color:var(--cyan);box-shadow:0 0 18px rgba(82,225,255,.3)}
+.tnode.layer{border-width:2px;background:linear-gradient(160deg,rgba(40,30,90,.85),var(--panel))}
+.tnode.layer.locked{opacity:.5}
+.tnode .t{display:flex;justify-content:space-between;gap:4px;align-items:center}
+.tnode .lv{font-size:11px;color:var(--cyan);font-weight:800}
+.tnode.done .btn{opacity:.6}
+.tnode .btn{padding:5px 6px;font-size:12px;border-radius:8px}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px;margin-top:10px}
+.si{background:rgba(8,10,34,.6);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:5px}
+.si .t{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.si .t b{font-size:14.5px}
+.si .lv{font-size:12px;color:var(--cyan);font-weight:800}
+.si.max{border-color:rgba(255,205,74,.5)}
+.layer{border-left:4px solid var(--gold)}
+.layer.dm{border-left-color:var(--violet)} .layer.q{border-left-color:var(--pink)}
+.layer h3 small{color:var(--dim);font-weight:600;font-size:13px}
+.bigcur{font-size:22px;font-weight:900}
+.lockedcard{text-align:center;padding:18px;color:var(--dim)}
+
+/* pets */
+.eggs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px}
+.egg{text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.egg .ic{font-size:50px;filter:drop-shadow(0 0 12px rgba(180,140,255,.7))}
+.odds{font-size:11.5px;color:var(--dim);margin:4px 0 8px}
+.petgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pet{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:10px 8px;text-align:center;cursor:pointer;transition:.15s}
+.pet:hover{transform:translateY(-2px)}
+.pet .ic{font-size:40px}
+.pet .nm{font-weight:800;font-size:13.5px}
+.pet .rar{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.pet .mm{color:var(--gold);font-weight:800}
+.pet.lock{opacity:.4;filter:grayscale(1);cursor:default}
+.pet.eq{box-shadow:0 0 14px var(--c);border-color:var(--c)}
+.pet .eqb{position:absolute;right:6px;top:6px;font-size:10px;background:var(--green);color:#052;border-radius:6px;padding:1px 5px;font-weight:900;display:none}
+.pet.eq .eqb{display:block}
+.slots{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.slot{width:62px;height:62px;border-radius:14px;border:2px dashed var(--line);display:grid;place-items:center;font-size:32px;background:rgba(255,255,255,.04)}
+.slot.f{border-style:solid}
+
+/* trophies */
+.ach{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;opacity:.5}
+.ach.got{opacity:1;border-color:rgba(255,205,74,.6);background:linear-gradient(90deg,rgba(255,205,74,.1),var(--panel))}
+.ach .ai{font-size:26px}
+.ach b{font-size:14px}
+
+/* rewards */
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{background:rgba(8,10,34,.6);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px}
+.day .ic{font-size:22px}
+.day.today{border-color:var(--gold);box-shadow:0 0 14px rgba(255,205,74,.4)}
+.day.claimed{opacity:.5;border-color:rgba(91,227,138,.5)}
+@media(max-width:620px){.days{grid-template-columns:repeat(4,1fr)}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.stats div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.stats span:first-child{color:var(--dim)}
+.stats span:last-child{font-weight:800;text-align:right}
+@media(max-width:620px){.stats{grid-template-columns:1fr}}
+textarea{width:100%;min-height:90px;background:rgba(5,7,24,.8);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px monospace;resize:vertical}
+select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:inherit}
+label.tg{display:flex;gap:8px;align-items:center;cursor:pointer}
+
+/* modal / toast */
+#modal{position:fixed;inset:0;z-index:100;background:rgba(2,3,12,.75);display:none;place-items:center;padding:16px;backdrop-filter:blur(3px)}
+#modal.on{display:grid}
+.mbox{background:linear-gradient(160deg,#171c4a,#0d1030);border:1px solid rgba(150,170,255,.4);border-radius:18px;padding:18px;max-width:480px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pop .22s}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.mbox h2{margin:0 0 8px}
+.mbox .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:90;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(92vw,420px)}
+.toast{background:rgba(18,24,64,.96);border:1px solid var(--cyan);border-radius:12px;padding:8px 14px;font-weight:700;animation:tin .25s,tout .4s 3.2s forwards;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.toast.gold{border-color:var(--gold)} .toast.violet{border-color:var(--violet)} .toast.green{border-color:var(--green)}
+@keyframes tin{from{transform:translateY(14px);opacity:0}}
+@keyframes tout{to{opacity:0;transform:translateY(-6px)}}
+.hatchbox{text-align:center}
+.hatchbox .egg-big{font-size:96px;animation:wob .5s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg) scale(1.08)}}
+.reveal{animation:pop .4s}
+.reveal .pic{font-size:90px;filter:drop-shadow(0 0 18px var(--c))}
+.res10{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.res10 div{border:2px solid var(--c);border-radius:10px;padding:4px 2px;text-align:center;font-size:10.5px}
+.res10 .ic{font-size:26px}
+
+@media(max-width:700px){
+  .hero{grid-template-columns:1fr;text-align:center}
+  .planet-wrap{width:170px;height:170px}
+  .chips{justify-content:center}
+  .gen{grid-template-columns:44px 1fr;gap:8px}
+  .gen .buy{grid-column:1 / -1}
+  .g-mile .bar{flex-basis:70px}
+  .brand small{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div id="app">
+  <div class="top">
+    <div class="brand">ORBITAL FORTUNE<small>Space Idle Tycoon</small></div>
+    <div class="pills">
+      <div class="pill btn" id="gemPill" data-act="tab" data-v="pets" title="Gems buy pet eggs">💎 <span id="gems" class="num">0</span></div>
+      <div class="pill" title="Autosaves every 10 seconds"><span id="saveDot"></span><span class="small muted">Saved</span></div>
+    </div>
+  </div>
+  <div class="hero">
+    <div class="planet-wrap" id="planet"><div class="planet"></div></div>
+    <div class="hero-main" id="heroMain">
+      <div class="cr-label">Credits</div>
+      <div class="credits num"><span class="cur">¢</span> <span id="credits">0</span></div>
+      <div class="ips num"><span id="ips">+0</span> / sec <span class="muted small" id="ipsEv"></span></div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+  <div class="evbar" id="evbar"></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+</div>
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="toasts"></div>
+<script>
+/* Orbital Fortune - core game logic (pure, no DOM). Shared by the browser UI and the Node balance bot. */
+(function (root) {
+'use strict';
+
+const SAVE_KEY = 'spaceidle_save_v1';
+const R = 1.14; // generator cost growth
+const CFG = { sdPer: 0.05, dmPer: 0.5, qPer: 2, eR: 0.25, eA: 0.25, eC: 0.3, REB_BASE: 1e6, ASC_BASE: 60, COL_BASE: 25 };
+
+/* ------------------------------------------------------------------ data */
+const GENS = [
+  { id: 'solar',  name: 'Solar Panel',      icon: '☀️', cost: 10, inc: 0.5,    blurb: 'Free power from the nearest star.' },
+  { id: 'drone',  name: 'Mining Drone',     icon: '🤖', cost: 250, inc: 4,      blurb: 'Tireless little rock-crunchers.' },
+  { id: 'rig',    name: 'Asteroid Rig',     icon: '☄️', cost: 6000, inc: 32,     blurb: 'Drills a whole asteroid belt.' },
+  { id: 'station',name: 'Orbital Station',  icon: '🛰️', cost: 150000, inc: 260,    blurb: 'Zero-g factories and trade hub.' },
+  { id: 'colony', name: 'Moon Colony',      icon: '🌙', cost: 4e06, inc: 2000,    blurb: 'Thousands of settlers working shifts.' },
+  { id: 'dyson',  name: 'Dyson Swarm',      icon: '🔆', cost: 1e08, inc: 17000,    blurb: 'Wraps a star in solar collectors.' },
+  { id: 'forge',  name: 'Star Forge',       icon: '⭐', cost: 2.5e09, inc: 140000,  blurb: 'Manufactures matter from starlight.' },
+  { id: 'gate',   name: 'Quantum Gate',     icon: '🌀', cost: 6e10, inc: 1.1e06,  blurb: 'Trade with a thousand worlds at once.' },
+  { id: 'engine', name: 'Galaxy Engine',    icon: '🌌', cost: 1.5e12, inc: 9e06,    blurb: 'Steers entire spiral arms.' },
+  { id: 'loom',   name: 'Reality Loom',     icon: '🔮', cost: 4e13, inc: 7e07,    blurb: 'Weaves new universes to sell.' },
+];
+const MILESTONES = [25, 50, 100, 200, 300, 400, 500, 750, 1000];
+const GEN_UPS = [
+  { req: 5,  mult: 2, cm: 40,     name: 'Overclock' },
+  { req: 25, mult: 2, cm: 5000,   name: 'Supercharge' },
+  { req: 75, mult: 3, cm: 8e5, name: 'Ascended Tech' },
+];
+
+const RESEARCH = [
+  { id: 'r1', parent: null,  name: 'Photon Capture',      cost: 3000,   type: 'mult', v: 2,    desc: 'All income x2' },
+  { id: 'r2', parent: 'r1',  name: 'Bulk Shipping',       cost: 20000,   type: 'disc', v: 0.9,  desc: 'Generators cost 10% less' },
+  { id: 'r3', parent: 'r1',  name: 'Ion Drives',          cost: 300000,   type: 'mult', v: 2,    desc: 'All income x2' },
+  { id: 'r4', parent: 'r3',  name: 'Fusion Taps',         cost: 8e06,   type: 'mult', v: 2,    desc: 'All income x2' },
+  { id: 'r5', parent: 'r2',  name: 'Smart Logistics',     cost: 2e08,   type: 'disc', v: 0.9,  desc: 'Generators cost 10% less' },
+  { id: 'r6', parent: 'r4',  name: 'Quantum Cores',       cost: 2e09,   type: 'mult', v: 3,    desc: 'All income x3' },
+  { id: 'r7', parent: 'r6',  name: 'Nano Foundries',      cost: 4e10,  type: 'mult', v: 3,    desc: 'All income x3' },
+  { id: 'r8', parent: 'r5',  name: 'Wormhole Freight',    cost: 1e12,  type: 'disc', v: 0.9,  desc: 'Generators cost 10% less' },
+  { id: 'r9', parent: 'r6',  name: 'Dark Energy Taps',    cost: 2e13,  type: 'mult', v: 4,    desc: 'All income x4' },
+  { id: 'r10', parent: 'r7', name: 'AI Overseer',         cost: 8e14,  type: 'mult', v: 5,   desc: 'All income x5' },
+  { id: 'r11', parent: 'r8', name: 'Hyper Contracts',     cost: 4e16,  type: 'disc', v: 0.9,  desc: 'Generators cost 10% less' },
+  { id: 'r12', parent: 'r9', name: 'Entropy Reversal',    cost: 1e18,  type: 'mult', v: 6,   desc: 'All income x6' },
+  { id: 'r13', parent: 'r10', name: 'Stellar Monopoly',    cost: 5e20,  type: 'mult', v: 8,   desc: 'All income x8' },
+  { id: 'r14', parent: 'r12', name: 'Time Compression',    cost: 1e23,  type: 'mult', v: 10,   desc: 'All income x10' },
+  { id: 'r15', parent: 'r13', name: 'Reality Patch',       cost: 1e27,  type: 'mult', v: 15,   desc: 'All income x15' },
+];
+
+// shops: cost = base * grow^level (in the layer's currency)
+const SD_SHOP = [
+  { id: 'sd_income', parent: null, name: 'Stellar Forge',    icon: '🔥', max: 25, base: 1,  grow: 1.55, desc: l => `+25% income per level (now +${l * 25}%)` },
+  { id: 'sd_cost', parent: 'sd_income',   name: 'Bulk Contracts',   icon: '📦', max: 20, base: 2,  grow: 1.6,  desc: l => `Generators cost 2.5% less per level (now -${l * 2.5}%)` },
+  { id: 'sd_start', parent: 'sd_income',  name: 'Seed Capital',     icon: '💰', max: 10, base: 3,  grow: 1.9,  desc: l => `Start each rebirth with ${l ? fmt(startCash(l)) : '0'} credits` },
+  { id: 'sd_auto', parent: 'sd_cost',   name: 'Autopilot',        icon: '🤖', max: 3,  base: 10, grow: 11,   desc: l => ['Unlocks auto-buying for Solar to Orbital Station', 'Auto-buys up to Dyson Swarm and gen upgrades', 'Auto-buys everything incl. Research'][Math.min(l, 2)] + (l ? ` (Mk ${l} active)` : '') },
+  { id: 'sd_off', parent: 'sd_start',    name: 'Deep Sleep Dock',  icon: '🛌', max: 5,  base: 5,  grow: 2.2,  desc: l => `Offline cap +2h per level (now ${8 + l * 2}h base)` },
+  { id: 'sd_gem', parent: 'sd_start',    name: 'Gem Prospector',   icon: '💎', max: 10, base: 4,  grow: 1.7,  desc: l => `+0.2 gems/min per level (now +${Math.round(l * 2) / 10})` },
+];
+const DM_SHOP = [
+  { id: 'dm_income', parent: null, name: 'Dark Reactor',     icon: '⚫', max: 20, base: 1,  grow: 1.6,  desc: l => `+100% income per level (now +${l * 100}%)` },
+  { id: 'dm_sd', parent: 'dm_income',     name: 'Stardust Magnet',  icon: '🧲', max: 20, base: 2,  grow: 1.55, desc: l => `Stardust gain +50% per level (now +${l * 50}%)` },
+  { id: 'dm_start', parent: 'dm_income',  name: 'Memory of Stars',  icon: '🧠', max: 8,  base: 3,  grow: 2.1,  desc: l => `Start each galaxy with ${l ? fmt(startSD(l)) : '0'} stardust` },
+  { id: 'dm_off', parent: 'dm_start',    name: 'Time Anchor',      icon: '⚓', max: 5,  base: 4,  grow: 2,    desc: l => `Offline earnings rate ${50 + l * 10}% (+10% per level)` },
+  { id: 'dm_reb', parent: 'dm_sd',    name: 'Auto-Rebirth',     icon: '♻️', max: 1,  base: 8,  grow: 1,    desc: () => 'Rebirths automatically when worthwhile (toggle in Prestige)' },
+  { id: 'dm_slot', parent: 'dm_start',   name: 'Habitat Wing',     icon: '🏠', max: 2,  base: 6,  grow: 7,    desc: l => `+1 pet slot per level (now +${l})` },
+  { id: 'dm_gem', parent: 'dm_off',    name: 'Gem Geodes',       icon: '🔷', max: 5,  base: 3,  grow: 2,    desc: l => `Gem income +100% per level (now +${l * 100}%)` },
+];
+const Q_SHOP = [
+  { id: 'q_income', parent: null, name: 'Quasar Core',      icon: '💫', max: 20, base: 1, grow: 1.6, desc: l => `+75% income per level (now +${l * 75}%)` },
+  { id: 'q_dm', parent: 'q_income',     name: 'Void Siphon',      icon: '🕳️', max: 20, base: 2, grow: 1.55,desc: l => `Dark matter gain +50% per level (now +${l * 50}%)` },
+  { id: 'q_slot', parent: 'q_income',   name: 'Pet Sanctuary',    icon: '🐾', max: 2,  base: 4, grow: 6,   desc: l => `+1 pet slot per level (now +${l})` },
+  { id: 'q_asc', parent: 'q_dm',    name: 'Auto-Ascend',      icon: '🚀', max: 1,  base: 6, grow: 1,   desc: () => 'Jumps galaxies automatically when worthwhile' },
+  { id: 'q_luck', parent: 'q_slot',   name: 'Cosmic Fortune',   icon: '🍀', max: 5,  base: 3, grow: 2,   desc: l => `Better pet odds (+${l * 15}% rare+ weight)` },
+  { id: 'q_off', parent: 'q_luck',    name: 'Chrono Engine',    icon: '⏳', max: 3,  base: 5, grow: 2.5, desc: l => `Offline cap +8h per level (now +${l * 8}h)` },
+];
+const SHOPS = { sd: SD_SHOP, dm: DM_SHOP, q: Q_SHOP };
+const SHOP_KEY = { sd: 'sdShop', dm: 'dmShop', q: 'qShop' };
+const SHOP_CUR = { sd: 'stardust', dm: 'dm', q: 'quasar' };
+
+const RARITIES = [
+  { id: 'common',    name: 'Common',    color: '#9fb3c8' },
+  { id: 'uncommon',  name: 'Uncommon',  color: '#5be38a' },
+  { id: 'rare',      name: 'Rare',      color: '#4db5ff' },
+  { id: 'epic',      name: 'Epic',      color: '#c07bff' },
+  { id: 'legendary', name: 'Legendary', color: '#ffb02e' },
+  { id: 'mythic',    name: 'Mythic',    color: '#ff5fa2' },
+];
+const PETS = [
+  { id: 'p01', name: 'Space Hamster',   icon: '🐹', r: 0, m: 0.10 },
+  { id: 'p02', name: 'Moon Mouse',      icon: '🐭', r: 0, m: 0.10 },
+  { id: 'p03', name: 'Comet Cat',       icon: '🐱', r: 0, m: 0.12 },
+  { id: 'p04', name: 'Star Frog',       icon: '🐸', r: 0, m: 0.12 },
+  { id: 'p05', name: 'Nebula Fox',      icon: '🦊', r: 1, m: 0.30 },
+  { id: 'p06', name: 'Rocket Raccoon',  icon: '🦝', r: 1, m: 0.32 },
+  { id: 'p07', name: 'Orbit Owl',       icon: '🦉', r: 1, m: 0.35 },
+  { id: 'p08', name: 'Astro Panda',     icon: '🐼', r: 2, m: 0.80 },
+  { id: 'p09', name: 'Lunar Wolf',      icon: '🐺', r: 2, m: 0.90 },
+  { id: 'p10', name: 'Plasma Penguin',  icon: '🐧', r: 2, m: 1.00 },
+  { id: 'p11', name: 'Solar Lion',      icon: '🦁', r: 3, m: 2.20 },
+  { id: 'p12', name: 'Void Octopus',    icon: '🐙', r: 3, m: 2.60 },
+  { id: 'p13', name: 'Nova Dragon',     icon: '🐉', r: 4, m: 6 },
+  { id: 'p14', name: 'Cosmic Eagle',    icon: '🦅', r: 4, m: 7 },
+  { id: 'p15', name: 'Galaxy Whale',    icon: '🐋', r: 5, m: 18 },
+  { id: 'p16', name: 'Star Spirit',     icon: '🦄', r: 5, m: 24 },
+];
+const EGGS = {
+  basic:   { name: 'Basic Egg',   icon: '🥚', cost: 40,   w: [60, 30, 9, 1, 0, 0] },
+  stellar: { name: 'Stellar Egg', icon: '🪺', cost: 200,  w: [0, 45, 38, 15, 2, 0] },
+  cosmic:  { name: 'Cosmic Egg',  icon: '🔮', cost: 1000, w: [0, 0, 40, 40, 17, 3] },
+};
+
+const EVENTS = [
+  { id: 'flare',  name: 'Solar Flare',    icon: '🌞', desc: 'All income x2',            income: 2 },
+  { id: 'surge',  name: 'Warp Surge',     icon: '⚡', desc: 'All income x3',            income: 3 },
+  { id: 'sale',   name: 'Cosmic Sale',    icon: '🏷️', desc: 'Generators cost 40% less', sale: 0.6 },
+  { id: 'rain',   name: 'Gem Meteors',    icon: '☄️', desc: 'Gem income +10 gems/min',  gemMin: 10 },
+  { id: 'lucky',  name: 'Lucky Comet',    icon: '🍀', desc: 'Eggs cost 50% less',       egg: 0.5 },
+];
+const EV_CYCLE = 20 * 60e3;   // one event slot every 20 minutes
+const EV_LEN = 6 * 60e3;      // each lasts 6 minutes
+
+const DAILY = [
+  { gems: 15,  secs: 600 },
+  { gems: 20,  secs: 1200 },
+  { gems: 30,  secs: 1800 },
+  { gems: 40,  secs: 3600, egg: 'basic' },
+  { gems: 60,  secs: 5400 },
+  { gems: 80,  secs: 7200, egg: 'basic' },
+  { gems: 150, secs: 14400, egg: 'stellar' },
+];
+
+/* --------------------------------------------------------------- numbers */
+const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'UDc', 'DDc'];
+function fmt(n, d) {
+  if (n === undefined || n === null || isNaN(n)) return '0';
+  if (n === Infinity) return '∞';
+  if (n < 0) return '-' + fmt(-n, d);
+  if (n < 1000) {
+    if (n >= 100) return String(Math.floor(n));
+    if (n >= 10 || d === 0) return (Math.floor(n * 10) / 10).toString();
+    return (Math.floor(n * 100) / 100).toString();
+  }
+  const e = Math.floor(Math.log10(n) / 3);
+  if (e < SUF.length) {
+    const v = n / Math.pow(1000, e);
+    return (v >= 100 ? v.toFixed(1) : v >= 10 ? v.toFixed(2) : v.toFixed(3)) + SUF[e];
+  }
+  const ex = Math.floor(Math.log10(n));
+  return (n / Math.pow(10, ex)).toFixed(2) + 'e' + ex;
+}
+function fmtTime(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  if (d) return `${d}d ${h}h ${m}m`;
+  if (h) return `${h}h ${m}m ${s}s`;
+  if (m) return `${m}m ${s}s`;
+  return `${s}s`;
+}
+
+/* ----------------------------------------------------------------- state */
+function newState() {
+  return {
+    v: 1, credits: 0, runEarned: 0,
+    gens: new Array(GENS.length).fill(0),
+    genUp: new Array(GENS.length).fill(0),
+    research: {},
+    stardust: 0, sdTotal: 0, sdShop: {},
+    dm: 0, dmTotal: 0, dmShop: {},
+    quasar: 0, qTotal: 0, qShop: {},
+    gems: 40, pets: {}, equipped: [], freeEggs: { basic: 0, stellar: 0, cosmic: 0 },
+    ach: {}, daily: { last: '', streak: 0 },
+    st: {
+      play: 0, earned: 0, rebirths: 0, asc: 0, col: 0, hatches: 0, events: 0, offline: 0,
+      maxInc: 0, bought: 0, runTime: 0, ascTime: 0, colTime: 0, dailyClaims: 0,
+      bestRebirthSec: 0, bestAscSec: 0, started: Date.now(),
+    },
+    settings: { autoReb: true, autoRebX: 1, autoAsc: true, autoAscX: 1, buyMode: 1, fx: true },
+    lastSave: Date.now(), lastEvSlot: -1,
+  };
+}
+function mergeInto(base, src) {
+  for (const k in src) {
+    if (src[k] && typeof src[k] === 'object' && !Array.isArray(src[k]) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) mergeInto(base[k], src[k]);
+    else base[k] = src[k];
+  }
+  return base;
+}
+function sanitize(s) {
+  const nums = ['credits', 'runEarned', 'stardust', 'sdTotal', 'dm', 'dmTotal', 'quasar', 'qTotal', 'gems'];
+  for (const k of nums) if (!isFinite(s[k]) || s[k] < 0) s[k] = 0;
+  while (s.gens.length < GENS.length) s.gens.push(0);
+  while (s.genUp.length < GENS.length) s.genUp.push(0);
+  return s;
+}
+function lvl(s, key, id) { return (s[key] && s[key][id]) || 0; }
+const slv = (s, id) => lvl(s, id.startsWith('sd_') ? 'sdShop' : id.startsWith('dm_') ? 'dmShop' : 'qShop', id);
+
+function startCash(l) { return 5000 * Math.pow(3.2, l - 1); }
+function startSD(l) { return 20 * Math.pow(3, l - 1); }
+
+/* --------------------------------------------------------------- derived */
+let EVENTS_ON = true;
+function setEvents(on) { EVENTS_ON = on; }
+
+function eventSlot(now) { return Math.floor(now / EV_CYCLE); }
+function eventHash(n) { let x = (n * 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return x >>> 0; }
+function eventInfo(now) {
+  const slot = eventSlot(now), off = now - slot * EV_CYCLE;
+  const ev = EVENTS[eventHash(slot) % EVENTS.length];
+  if (off < EV_LEN) return { active: true, ev, slot, left: (EV_LEN - off) / 1000, next: null };
+  const nslot = slot + 1, nev = EVENTS[eventHash(nslot) % EVENTS.length];
+  return { active: false, ev: null, slot, left: 0, next: nev, nextIn: (nslot * EV_CYCLE - now) / 1000 };
+}
+function activeEvent(now) { if (!EVENTS_ON) return null; const e = eventInfo(now); return e.active ? e.ev : null; }
+
+function milMult(count) { let m = 1; for (const t of MILESTONES) if (count >= t) m *= 2; return m; }
+function upMult(s, i) { let m = 1; const b = s.genUp[i] | 0; for (let j = 0; j < GEN_UPS.length; j++) if (b & (1 << j)) m *= GEN_UPS[j].mult; return m; }
+
+function petLevel(c) { return c <= 0 ? 0 : Math.min(6, 1 + Math.floor(Math.log2(c))); }
+function petMultOf(p, c) { return p.m * (1 + 0.5 * (petLevel(c) - 1)); }
+function petSlots(s) { return 2 + slv(s, 'dm_slot') + slv(s, 'q_slot'); }
+function petSum(s) {
+  let sum = 0;
+  for (const id of s.equipped) { const p = PETS.find(x => x.id === id); if (p && s.pets[id]) sum += petMultOf(p, s.pets[id]); }
+  return sum;
+}
+function achCount(s) { let n = 0; for (const k in s.ach) if (s.ach[k]) n++; return n; }
+
+function derive(s, now) {
+  const ev = activeEvent(now === undefined ? Date.now() : now);
+  const d = { ev };
+  d.achMult = 1 + 0.01 * achCount(s);
+  let rm = 1, disc = 1;
+  for (const r of RESEARCH) if (s.research[r.id]) { if (r.type === 'mult') rm *= r.v; else disc *= r.v; }
+  d.researchMult = rm;
+  d.sdMult = (1 + CFG.sdPer * s.sdTotal) * (1 + 0.25 * slv(s, 'sd_income'));
+  d.dmMult = (1 + CFG.dmPer * s.dmTotal) * (1 + 1.0 * slv(s, 'dm_income'));
+  d.qMult = (1 + CFG.qPer * s.qTotal) * (1 + 0.75 * slv(s, 'q_income'));
+  d.petMult = 1 + petSum(s);
+  d.evMult = ev && ev.income ? ev.income : 1;
+  d.global = d.achMult * rm * d.sdMult * d.dmMult * d.qMult * d.petMult * d.evMult;
+  d.discount = Math.max(0.05, disc * (1 - 0.025 * slv(s, 'sd_cost')) * (ev && ev.sale ? ev.sale : 1));
+  let sum = 0;
+  d.gen = [];
+  for (let i = 0; i < GENS.length; i++) {
+    const c = s.gens[i] * GENS[i].inc * milMult(s.gens[i]) * upMult(s, i);
+    d.gen.push(c); sum += c;
+  }
+  d.raw = 1 + sum;            // 1 = Mission Control base income
+  d.income = d.raw * d.global;
+  return d;
+}
+function income(s, now) { return derive(s, now).income; }
+
+/* ------------------------------------------------------------- purchases */
+function genCost(s, i, n, d) {
+  d = d || derive(s);
+  const k = s.gens[i], g = GENS[i];
+  return Math.ceil(g.cost * Math.pow(R, k) * (Math.pow(R, n) - 1) / (R - 1) * d.discount);
+}
+function maxAffordable(s, i, d) {
+  d = d || derive(s);
+  const unit = GENS[i].cost * Math.pow(R, s.gens[i]) * d.discount;
+  if (s.credits < unit) return 0;
+  let n = Math.floor(Math.log(1 + s.credits * (R - 1) / unit) / Math.log(R));
+  while (n > 0 && genCost(s, i, n, d) > s.credits) n--;
+  while (genCost(s, i, n + 1, d) <= s.credits) n++;
+  return n;
+}
+function buyGen(s, i, n, d) {
+  d = d || derive(s);
+  if (n === 'max') n = maxAffordable(s, i, d);
+  if (n <= 0) return 0;
+  const c = genCost(s, i, n, d);
+  if (c > s.credits) return 0;
+  s.credits -= c; s.gens[i] += n; s.st.bought += n;
+  return n;
+}
+function genUpCost(i, j) { return GENS[i].cost * GEN_UPS[j].cm; }
+function genUpAvailable(s, i, j) { return !(s.genUp[i] & (1 << j)) && s.gens[i] >= GEN_UPS[j].req; }
+function buyGenUp(s, i, j) {
+  if (!genUpAvailable(s, i, j)) return false;
+  const c = genUpCost(i, j);
+  if (s.credits < c) return false;
+  s.credits -= c; s.genUp[i] |= (1 << j); return true;
+}
+function researchAvailable(s, r) { return !r.parent || !!s.research[r.parent]; }
+function buyResearch(s, id) {
+  const r = RESEARCH.find(x => x.id === id);
+  if (!r || s.research[id] || s.credits < r.cost || !researchAvailable(s, r)) return false;
+  s.credits -= r.cost; s.research[id] = 1; return true;
+}
+function shopCost(def, level) { return Math.ceil(def.base * Math.pow(def.grow, level)); }
+function shopAvailable(s, layer, def) { return !def.parent || lvl(s, SHOP_KEY[layer], def.parent) > 0; }
+function buyShop(s, layer, id) {
+  const def = SHOPS[layer].find(x => x.id === id); if (!def || !shopAvailable(s, layer, def)) return false;
+  const key = SHOP_KEY[layer], cur = SHOP_CUR[layer];
+  const l = lvl(s, key, id);
+  if (l >= def.max) return false;
+  const c = shopCost(def, l);
+  if (s[cur] < c) return false;
+  s[cur] -= c; s[key][id] = l + 1; return true;
+}
+
+/* advisor: ranks every affordable/unaffordable purchase by payback time (used by Autopilot and the balance bot) */
+function candidates(s, allow) {
+  const d = derive(s); const out = [];
+  allow = allow || { gens: GENS.length, ups: true, research: true };
+  for (let i = 0; i < Math.min(allow.gens, GENS.length); i++) {
+    const unit = GENS[i].inc * milMult(s.gens[i]) * upMult(s, i) * d.global;
+    out.push({ t: 'g', i, cost: genCost(s, i, 1, d), gain: Math.max(unit, 1e-9) });
+    if (allow.ups) for (let j = 0; j < GEN_UPS.length; j++) if (genUpAvailable(s, i, j))
+      out.push({ t: 'u', i, j, cost: genUpCost(i, j), gain: d.gen[i] * (GEN_UPS[j].mult - 1) * d.global });
+  }
+  if (allow.research) for (const r of RESEARCH) if (!s.research[r.id] && researchAvailable(s, r))
+    out.push({ t: 'r', id: r.id, cost: r.cost, gain: r.type === 'mult' ? d.income * (r.v - 1) : d.income * 0.06 });
+  return out;
+}
+function autoBuy(s, allow, maxOps) {
+  let ops = 0, bought = 0;
+  while (ops++ < (maxOps || 60)) {
+    const c = candidates(s, allow);
+    let best = Infinity;
+    for (const x of c) { x.pb = x.cost / x.gain; if (x.pb < best) best = x.pb; }
+    let pick = null;
+    for (const x of c) if (x.cost <= s.credits && x.pb <= best * 4) { if (!pick || x.pb < pick.pb) pick = x; }
+    if (!pick) break;
+    if (pick.t === 'g') buyGen(s, pick.i, 1); else if (pick.t === 'u') buyGenUp(s, pick.i, pick.j); else buyResearch(s, pick.id);
+    bought++;
+  }
+  return bought;
+}
+function autoAllow(s) {
+  const l = slv(s, 'sd_auto');
+  if (!l) return null;
+  if (l === 1) return { gens: 4, ups: false, research: false };
+  if (l === 2) return { gens: 6, ups: true, research: false };
+  return { gens: GENS.length, ups: true, research: true };
+}
+
+/* ------------------------------------------------------------- prestige */
+function sdGainMult(s) { return 1 + 0.5 * slv(s, 'dm_sd'); }
+function dmGainMult(s) { return 1 + 0.5 * slv(s, 'q_dm'); }
+function rebirthGain(s) { return s.runEarned < CFG.REB_BASE ? 0 : Math.floor(Math.pow(s.runEarned / CFG.REB_BASE, CFG.eR) * sdGainMult(s)); }
+function ascendGain(s) { return s.sdTotal < CFG.ASC_BASE ? 0 : Math.floor(Math.pow(s.sdTotal / CFG.ASC_BASE, CFG.eA) * dmGainMult(s)); }
+function collapseGain(s) { return s.dmTotal < CFG.COL_BASE ? 0 : Math.floor(Math.pow(s.dmTotal / CFG.COL_BASE, CFG.eC)); }
+
+function resetRun(s) {
+  s.credits = 0; s.runEarned = 0;
+  s.gens.fill(0); s.genUp.fill(0); s.research = {};
+  s.st.runTime = 0;
+  const sc = slv(s, 'sd_start');
+  if (sc) s.credits = startCash(sc);
+}
+function rebirth(s) {
+  const g = rebirthGain(s); if (g < 1) return 0;
+  s.stardust += g; s.sdTotal += g; s.st.rebirths++;
+  const t = s.st.runTime; if (!s.st.bestRebirthSec || t < s.st.bestRebirthSec) s.st.bestRebirthSec = t;
+  s.gems += 3 + Math.floor(Math.sqrt(g));
+  resetRun(s);
+  return g;
+}
+function ascend(s) {
+  const g = ascendGain(s); if (g < 1) return 0;
+  s.dm += g; s.dmTotal += g; s.st.asc++;
+  const t = s.st.ascTime; if (!s.st.bestAscSec || t < s.st.bestAscSec) s.st.bestAscSec = t;
+  s.gems += 40 + Math.floor(g);
+  s.stardust = 0; s.sdTotal = 0; s.sdShop = {}; s.st.ascTime = 0;
+  const ms = slv(s, 'dm_start');
+  if (ms) { s.stardust = startSD(ms); s.sdTotal = startSD(ms); }
+  resetRun(s);
+  return g;
+}
+function collapse(s) {
+  const g = collapseGain(s); if (g < 1) return 0;
+  s.quasar += g; s.qTotal += g; s.st.col++;
+  s.gems += 400 + 10 * g;
+  s.dm = 0; s.dmTotal = 0; s.dmShop = {};
+  s.stardust = 0; s.sdTotal = 0; s.sdShop = {}; s.st.ascTime = 0; s.st.colTime = 0;
+  resetRun(s);
+  return g;
+}
+
+function autoPrestige(s) {
+  let did = null;
+  const st = s.settings;
+  if (slv(s, 'q_asc') && st.autoAsc) {
+    const g = ascendGain(s);
+    if (g >= 1 && g >= st.autoAscX * Math.max(1, s.dmTotal)) { ascend(s); did = 'ascend'; }
+  }
+  if (!did && slv(s, 'dm_reb') && st.autoReb) {
+    const g = rebirthGain(s);
+    if (g >= 1 && g >= st.autoRebX * Math.max(1, s.sdTotal)) { rebirth(s); did = 'rebirth'; }
+  }
+  return did;
+}
+
+/* ------------------------------------------------------------------ pets */
+function eggCost(s, id, now) {
+  const e = activeEvent(now === undefined ? Date.now() : now);
+  return Math.ceil(EGGS[id].cost * (e && e.egg ? e.egg : 1));
+}
+function rollPet(s, eggId, rng) {
+  const w = EGGS[eggId].w.slice(), luck = slv(s, 'q_luck') * 0.15;
+  for (let i = 0; i < w.length; i++) if (w[i] && i >= 2) w[i] *= (1 + luck);
+  let tot = 0; for (const x of w) tot += x;
+  let r = rng() * tot, rar = 0;
+  for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) { rar = i; break; } }
+  const pool = PETS.filter(p => p.r === rar);
+  return pool[Math.floor(rng() * pool.length)];
+}
+function hatch(s, eggId, rng, now) {
+  rng = rng || Math.random;
+  let free = false;
+  if (s.freeEggs[eggId] > 0) free = true;
+  else { const c = eggCost(s, eggId, now); if (s.gems < c) return null; s.gems -= c; }
+  if (free) s.freeEggs[eggId]--;
+  const p = rollPet(s, eggId, rng);
+  const had = s.pets[p.id] || 0;
+  s.pets[p.id] = had + 1; s.st.hatches++;
+  if (!s.equipped.includes(p.id) && s.equipped.length < petSlots(s)) s.equipped.push(p.id);
+  return { pet: p, isNew: had === 0, level: petLevel(had + 1), levelUp: petLevel(had + 1) > petLevel(had) && had > 0 };
+}
+function toggleEquip(s, id) {
+  const i = s.equipped.indexOf(id);
+  if (i >= 0) { s.equipped.splice(i, 1); return true; }
+  if (!s.pets[id] || s.equipped.length >= petSlots(s)) return false;
+  s.equipped.push(id); return true;
+}
+function autoEquipBest(s) {
+  const owned = PETS.filter(p => s.pets[p.id]).sort((a, b) => petMultOf(b, s.pets[b.id]) - petMultOf(a, s.pets[a.id]));
+  s.equipped = owned.slice(0, petSlots(s)).map(p => p.id);
+}
+
+/* ---------------------------------------------------------- achievements */
+const ACH = [];
+function A(id, name, desc, gems, fn) { ACH.push({ id, name, desc, gems, fn }); }
+[1e3, 1e6, 1e9, 1e12, 1e15, 1e20, 1e25, 1e30, 1e40].forEach((v, i) => A('earn' + i, 'Making Bank ' + (i + 1), `Earn ${fmt(v)} credits in total`, 5 + i * 5, s => s.st.earned >= v));
+[1e3, 1e6, 1e9, 1e12, 1e15, 1e20, 1e25, 1e30].forEach((v, i) => A('inc' + i, 'Cash Flow ' + (i + 1), `Reach ${fmt(v)} credits per second`, 5 + i * 5, s => s.st.maxInc >= v));
+[10, 50, 100, 250, 500].forEach((v, i) => A('own' + i, 'Fleet Admiral ' + (i + 1), `Own ${v} of a single generator`, 5 + i * 8, s => Math.max(...s.gens) >= v));
+A('tier5', 'Full Spectrum', 'Own at least one of the first 5 generators', 8, s => s.gens.slice(0, 5).every(x => x > 0));
+A('tier10', 'Everything Machine', 'Own at least one of every generator', 25, s => s.gens.every(x => x > 0));
+[1, 5, 10, 25, 50, 100].forEach((v, i) => A('reb' + i, 'Reborn ' + (i + 1), `Rebirth ${v} time${v > 1 ? 's' : ''}`, 10 + i * 8, s => s.st.rebirths >= v));
+[1, 3, 10, 25].forEach((v, i) => A('asc' + i, 'Galaxy Hopper ' + (i + 1), `Jump to a new galaxy ${v} time${v > 1 ? 's' : ''}`, 30 + i * 30, s => s.st.asc >= v));
+[1, 3, 10].forEach((v, i) => A('col' + i, 'Big Bang ' + (i + 1), `Trigger ${v} Big Bang${v > 1 ? 's' : ''}`, 150 + i * 150, s => s.st.col >= v));
+[1, 4, 8, 16].forEach((v, i) => A('pet' + i, 'Pet Collector ' + (i + 1), `Own ${v} different pet${v > 1 ? 's' : ''}`, 10 + i * 15, s => Object.keys(s.pets).filter(k => s.pets[k] > 0).length >= v));
+[10, 50, 200].forEach((v, i) => A('hatch' + i, 'Egg Hunter ' + (i + 1), `Hatch ${v} eggs`, 10 + i * 20, s => s.st.hatches >= v));
+A('mythic', 'Mythical Bond', 'Own a Mythic pet', 40, s => PETS.some(p => p.r === 5 && s.pets[p.id]));
+[3600, 36000, 86400].forEach((v, i) => A('play' + i, 'Dedicated ' + (i + 1), `Play for ${fmtTime(v)}`, 10 + i * 15, s => s.st.play >= v));
+[3, 7].forEach((v, i) => A('daily' + i, 'Regular ' + (i + 1), `Reach a ${v} day login streak`, 15 + i * 20, s => s.daily.streak >= v));
+A('events3', 'Sky Watcher', 'Witness 3 timed events', 10, s => s.st.events >= 3);
+A('events15', 'Event Horizon', 'Witness 15 timed events', 30, s => s.st.events >= 15);
+A('research', 'Scholar', 'Buy 10 research upgrades in one run', 15, s => Object.keys(s.research).length >= 10);
+A('offline', 'Sleeper Agent', 'Earn 1 billion credits while away', 20, s => s.st.offline >= 1e9);
+
+function checkAch(s) {
+  const got = [];
+  for (const a of ACH) if (!s.ach[a.id] && a.fn(s)) { s.ach[a.id] = 1; s.gems += a.gems; got.push(a); }
+  return got;
+}
+
+/* ----------------------------------------------------------------- daily */
+function dayKey(now) { const d = new Date(now); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function dailyStatus(s, now) {
+  now = now || Date.now();
+  const today = dayKey(now), yest = dayKey(now - 86400e3);
+  const canClaim = s.daily.last !== today;
+  let streak = s.daily.streak;
+  if (s.daily.last !== today && s.daily.last !== yest) streak = 0;
+  return { canClaim, streak, dayIdx: streak % 7, today };
+}
+function claimDaily(s, now) {
+  now = now || Date.now();
+  const st = dailyStatus(s, now);
+  if (!st.canClaim) return null;
+  const r = DAILY[st.dayIdx];
+  const d = derive(s, now);
+  const credits = Math.max(100, d.income * r.secs);
+  s.credits += credits; s.runEarned += credits; s.st.earned += credits;
+  s.gems += r.gems;
+  if (r.egg) s.freeEggs[r.egg]++;
+  s.daily.last = st.today; s.daily.streak = st.streak + 1; s.st.dailyClaims++;
+  return { reward: r, credits };
+}
+
+/* --------------------------------------------------------------- offline */
+function offlineCap(s) { return (8 + 2 * slv(s, 'sd_off') + 8 * slv(s, 'q_off')) * 3600; }
+function offlineRate(s) { return 0.5 + 0.1 * slv(s, 'dm_off'); }
+function gemsPerMin(s, ev) {
+  const base = 0.2 + 0.2 * slv(s, 'sd_gem');
+  return base * (1 + slv(s, 'dm_gem')) + (ev && ev.gemMin ? ev.gemMin : 0);
+}
+function offline(s, dtSec, now) {
+  const cap = offlineCap(s), t = Math.min(dtSec, cap);
+  const d = derive(s, now === undefined ? 0 : now);
+  const noEv = d.income / d.evMult;
+  const credits = noEv * t * offlineRate(s);
+  const gems = gemsPerMin(s, null) * t / 60;
+  s.credits += credits; s.runEarned += credits; s.st.earned += credits; s.st.offline += credits;
+  s.gems += gems;
+  s.st.runTime += t; s.st.ascTime += t; s.st.colTime += t;
+  return { seconds: dtSec, counted: t, credits, gems, capped: dtSec > cap };
+}
+
+/* ------------------------------------------------------------------ tick */
+function tick(s, dt, now) {
+  const d = derive(s, now);
+  const gain = d.income * dt;
+  s.credits += gain; s.runEarned += gain; s.st.earned += gain;
+  if (d.income > s.st.maxInc) s.st.maxInc = d.income;
+  s.gems += gemsPerMin(s, d.ev) * dt / 60;
+  s.st.play += dt; s.st.runTime += dt; s.st.ascTime += dt; s.st.colTime += dt;
+  return gain;
+}
+
+/* ------------------------------------------------------------------ save */
+function serialize(s) { s.lastSave = Date.now(); return JSON.stringify(s); }
+function deserialize(str) {
+  const o = JSON.parse(str);
+  if (!o || typeof o !== 'object' || !Array.isArray(o.gens)) throw new Error('Not a valid save');
+  return sanitize(mergeInto(newState(), o));
+}
+function toExport(s) {
+  const json = serialize(s);
+  return 'OF1.' + btoa(unescape(encodeURIComponent(json)));
+}
+function fromExport(str) {
+  str = String(str).trim();
+  if (!str.startsWith('OF1.')) throw new Error('Not an Orbital Fortune save code');
+  return deserialize(decodeURIComponent(escape(atob(str.slice(4)))));
+}
+
+const Core = {
+  SAVE_KEY, R, GENS, MILESTONES, GEN_UPS, RESEARCH, SHOPS, SHOP_KEY, SHOP_CUR, SD_SHOP, DM_SHOP, Q_SHOP, RARITIES, PETS, EGGS, EVENTS, DAILY, ACH,
+  EV_CYCLE, EV_LEN, CFG,
+  fmt, fmtTime, newState, deserialize, serialize, toExport, fromExport, lvl, slv,
+  derive, income, milMult, upMult, genCost, maxAffordable, buyGen, genUpCost, genUpAvailable, buyGenUp, buyResearch,
+  shopCost, buyShop, shopAvailable, researchAvailable, candidates, autoBuy, autoAllow, rebirthGain, ascendGain, collapseGain, rebirth, ascend, collapse, autoPrestige,
+  eggCost, hatch, toggleEquip, autoEquipBest, petLevel, petMultOf, petSlots, petSum, achCount, checkAch,
+  dayKey, dailyStatus, claimDaily, offlineCap, offlineRate, offline, gemsPerMin, tick, eventInfo, activeEvent, setEvents,
+  startCash, startSD,
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Orbital Fortune - UI */
+(function () {
+'use strict';
+const C = window.Core, fmt = C.fmt;
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+function h(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+function esc(x) { return String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/* ------------------------------------------------------------ state/save */
+let S = null, lastTick = Date.now(), tab = 'station', dirtyBuild = true;
+function load() {
+  try { const raw = localStorage.getItem(C.SAVE_KEY); if (raw) return C.deserialize(raw); } catch (e) { console.warn('load failed', e); }
+  const n = C.newState(); n.freeEggs.basic = 1; return n;
+}
+function save() {
+  try { localStorage.setItem(C.SAVE_KEY, C.serialize(S)); const d = $('#saveDot'); d.classList.add('on'); setTimeout(() => d.classList.remove('on'), 700); } catch (e) { /* storage unavailable */ }
+}
+
+/* ----------------------------------------------------------------- toast */
+function toast(msg, cls) {
+  const t = h(`<div class="toast ${cls || ''}">${msg}</div>`);
+  const box = $('#toasts'); box.appendChild(t);
+  while (box.children.length > 4) box.firstChild.remove();
+  setTimeout(() => t.remove(), 3700);
+}
+function modal(html, acts) {
+  const box = $('#mbox'); box.innerHTML = html;
+  const a = h('<div class="acts"></div>');
+  (acts || [{ t: 'Close' }]).forEach(x => {
+    const b = h(`<button class="btn ${x.cls || ''}">${x.t}</button>`);
+    b.onclick = () => { if (!x.keep) closeModal(); if (x.fn) x.fn(); };
+    a.appendChild(b);
+  });
+  box.appendChild(a);
+  $('#modal').classList.add('on');
+}
+function closeModal() { $('#modal').classList.remove('on'); }
+
+/* ----------------------------------------------------------------- tabs */
+const TABS = [['station', '🛰️', 'Station'], ['tree', '🌳', 'Upgrade Tree'], ['pets', '🐾', 'Pets'], ['trophies', '🏆', 'Trophies'], ['rewards', '🎁', 'Rewards'], ['stats', '📊', 'Stats'], ['settings', '⚙️', 'Settings']];
+const panels = {};
+
+function buildTabs() {
+  const tabs = $('#tabs');
+  TABS.forEach(([id, ic, name]) => {
+    const b = h(`<button class="tab" data-act="tab" data-v="${id}" id="tab-${id}">${ic} ${name}<span class="dot"></span></button>`);
+    tabs.appendChild(b);
+  });
+}
+function setTab(id) {
+  tab = id;
+  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.v === id));
+  $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + id));
+  if (panels[id] && panels[id].update) panels[id].update(true);
+}
+
+
+/* ---------- skill-tree layout: root on top, children branch downward ---------- */
+const NW = 152, NH = 112, GX = 10, GY = 26;
+function layoutTree(container, items) {
+  const by = {}; items.forEach(n => { by[n.id] = n; n.kids = []; });
+  items.forEach(n => { if (n.parent && by[n.parent] && !n.cell) by[n.parent].kids.push(n); });
+  let col = 0, maxD = 0;
+  function place(n, d) {
+    n.d = d; maxD = Math.max(maxD, d);
+    if (n.block) {       // fixed grid block: cells sit at (dx, dy) below this node
+      const c0 = col; col += n.block.w; n.cx = c0 + (n.block.w - 1) / 2;
+      items.filter(c => c.cell && c.cell.of === n.id).forEach(c => { c.cx = c0 + c.cell.dx; c.d = d + 1 + c.cell.dy; maxD = Math.max(maxD, c.d); });
+      return;
+    }
+    if (!n.kids.length) n.cx = col++; else { n.kids.forEach(k => place(k, d + 1)); n.cx = (n.kids[0].cx + n.kids[n.kids.length - 1].cx) / 2; }
+  }
+  items.filter(n => !n.parent || !by[n.parent]).forEach(r => place(r, 0));
+  const W = Math.max(1, col) * (NW + GX) - GX, H = (maxD + 1) * (NH + GY) - GY;
+  container.className = 'tree'; container.innerHTML = '';
+  const inner = h(`<div class="tree-in" style="width:${W}px;height:${H}px"></div>`);
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', W); svg.setAttribute('height', H); inner.appendChild(svg);
+  items.forEach(n => { n.px = n.cx * (NW + GX); n.py = n.d * (NH + GY); });
+  items.forEach(n => {
+    if (!n.parent || !by[n.parent]) return;
+    const p = by[n.parent], path = document.createElementNS(ns, 'path');
+    if (n.hline) path.setAttribute('d', `M${p.px + NW},${p.py + NH / 2} L${n.px},${n.py + NH / 2}`);
+    else { const x1 = p.px + NW / 2, y1 = p.py + NH, x2 = n.px + NW / 2, y2 = n.py, my = (y1 + y2) / 2; path.setAttribute('d', `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`); }
+    svg.appendChild(path); n.line = path;
+  });
+  items.forEach(n => { n.el.classList.add('tnode'); n.el.style.left = n.px + 'px'; n.el.style.top = n.py + 'px'; inner.appendChild(n.el); });
+  container.appendChild(inner);
+}
+
+/* ============================================================ STATION */
+function buildStation() {
+  const el = h('<div class="panel" id="p-station"></div>');
+  const seg = h(`<div class="seg"><span class="muted">Buy:</span>
+    <button data-act="mode" data-v="1">x1</button><button data-act="mode" data-v="10">x10</button><button data-act="mode" data-v="100">x100</button><button data-act="mode" data-v="max">Max</button>
+    <span class="spacer"></span><span class="muted small" id="autoNote"></span></div>`);
+  el.appendChild(seg);
+  const rows = [];
+  C.GENS.forEach((g, i) => {
+    const r = h(`<div class="gen">
+      <div class="g-icon">${g.icon}</div>
+      <div class="g-main">
+        <div class="g-top"><b>${g.name}</b><span class="g-count num" data-r="count">x0</span></div>
+        <div class="g-sub num" data-r="sub"></div>
+        <div class="g-mile"><div class="bar"><i data-r="mbar"></i></div><span data-r="mtxt"></span></div>
+      </div>
+      <button class="buy" data-act="buy" data-i="${i}"><span data-r="bn">Buy x1</span><span class="b-c num" data-r="bc"></span></button>
+    </div>`);
+    const refs = {}; $$('[data-r]', r).forEach(x => refs[x.dataset.r] = x);
+    el.appendChild(r);
+    rows.push({ el: r, refs, i });
+  });
+  const mc = h('<div class="card muted small" style="margin-top:8px">Mission Control gives you <b>1 credit/sec</b> for free. Every generator earns automatically, no clicking needed. Owning 25 / 50 / 100 / 200 / 300 / 400 / 500 / 750 / 1000 of one generator doubles its output. Generator upgrades, research and prestige all live in the Upgrade Tree.</div>');
+  el.appendChild(mc);
+  panels.station = {
+    el, seg,
+    update() {
+      const d = C.derive(S, Date.now());
+      const mode = S.settings.buyMode;
+      $$('button[data-act=mode]', seg).forEach(b => b.classList.toggle('on', String(b.dataset.v) === String(mode)));
+      const al = C.autoAllow(S);
+      $('#autoNote').textContent = al ? 'Autopilot Mk ' + C.slv(S, 'sd_auto') + ' active' : '';
+      rows.forEach(({ el: r, refs, i }) => {
+        const g = C.GENS[i];
+        const vis = i === 0 || S.gens[i] > 0 || S.gens[i - 1] > 0 || S.runEarned >= g.cost * 0.4;
+        r.style.display = vis ? '' : 'none';
+        if (!vis) return;
+        let n = mode === 'max' ? Math.max(1, C.maxAffordable(S, i, d)) : mode;
+        const cost = C.genCost(S, i, n, d);
+        const ok = S.credits >= cost;
+        r.classList.toggle('afford', ok);
+        refs.count.textContent = 'x' + S.gens[i];
+        const unit = g.inc * C.milMult(S.gens[i]) * C.upMult(S, i) * d.global;
+        refs.sub.innerHTML = `<em>${fmt(unit)}</em>/s each &middot; total <em>${fmt(d.gen[i] * d.global)}</em>/s &middot; ${fmt(d.income ? d.gen[i] * d.global / d.income * 100 : 0, 0)}%`;
+        refs.bn.textContent = 'Buy x' + n;
+        refs.bc.textContent = '¢ ' + fmt(cost);
+        const btn = $('.buy', r); btn.classList.toggle('ok', ok);
+        // milestone
+        const ms = C.MILESTONES; let next = ms.find(m => m > S.gens[i]);
+        if (next) { const prev = ms[ms.indexOf(next) - 1] || 0; refs.mbar.style.width = Math.min(100, (S.gens[i] - prev) / (next - prev) * 100) + '%'; refs.mtxt.textContent = `x2 income at ${next}`; }
+        else { refs.mbar.style.width = '100%'; refs.mtxt.textContent = 'All milestones reached'; }
+      });
+    },
+  };
+  return el;
+}
+
+/* ============================================================ UPGRADE TREE */
+function buildTree() {
+  const el = h('<div class="panel" id="p-tree"></div>');
+  const strip = h(`<div class="card"><div class="row"><div class="muted small" style="flex:1 1 260px">One tree for everything: generators and their upgrades, research and all three prestige layers. Each node unlocks the ones branching below it. Research resets on Rebirth, and each prestige layer resets everything above it.</div>
+    <div class="seg" style="margin:0"><span class="muted small">Buy</span><button data-act="mode" data-v="1">x1</button><button data-act="mode" data-v="10">x10</button><button data-act="mode" data-v="100">x100</button><button data-act="mode" data-v="max">Max</button><span class="muted small" style="margin-left:8px">Zoom</span><button data-act="zoom" data-v="-1">−</button><button data-act="zoom" data-v="1">+</button></div></div>
+    <div class="row" style="margin-top:8px;gap:14px">
+      <span class="chip sd">✨ Stardust <b class="num" data-r="sd">0</b></span><span class="chip dm">⚫ Dark Matter <b class="num" data-r="dm">0</b></span><span class="chip q">💫 Quasars <b class="num" data-r="q">0</b></span><span class="spacer"></span>
+      <label class="tg small" data-r="aReb" style="display:none"><input type="checkbox" data-act="autoReb"> Auto-Rebirth at <select data-act="autoRebX"><option value="0.5">0.5x</option><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+      <label class="tg small" data-r="aAsc" style="display:none"><input type="checkbox" data-act="autoAsc"> Auto Galaxy Jump at <select data-act="autoAscX"><option value="0.5">0.5x</option><option value="1">1x</option><option value="2">2x</option></select></label></div></div>`);
+  const sr = {}; $$('[data-r]', strip).forEach(e => sr[e.dataset.r] = e);
+  $('[data-act=autoReb]', strip).onchange = e => S.settings.autoReb = e.target.checked;
+  $('[data-act=autoRebX]', strip).onchange = e => S.settings.autoRebX = +e.target.value;
+  $('[data-act=autoAsc]', strip).onchange = e => S.settings.autoAsc = e.target.checked;
+  $('[data-act=autoAscX]', strip).onchange = e => S.settings.autoAscX = +e.target.value;
+  el.appendChild(strip);
+  const wrap = h('<div></div>'); el.appendChild(wrap);
+
+  const items = [];
+  const add = (id, tp, html, upd, cls) => {
+    const x = h(`<div class="rs ${cls || ''}">${html}</div>`);
+    const it = { id, parent: tp, el: x, upd, ref: n => $(`[data-r=${n}]`, x) };
+    items.push(it); return it;
+  };
+  // root + hubs
+  add('root', null, `<b>🛰️ Mission Control</b><div class="muted small">Free base income, forever. Everything below multiplies it.</div><div class="num" data-r="v" style="color:var(--cyan);font-weight:800"></div>`, function () { this.ref('v').textContent = '+' + fmt(C.derive(S, Date.now()).income) + '/s'; return true; }, 'root');
+  const hub = add('gens', 'root', `<b>🛰️ Station</b><div class="muted small">Buy generators here, upgrades sit beside each one.</div>`, () => true);
+  hub.block = { w: 4 };
+  C.GENS.forEach((g, i) => {
+    const it = add('gen' + i, i ? 'gen' + (i - 1) : 'gens', `<div class="t"><b>${g.icon} ${g.name}</b></div><div class="muted small num" data-r="sub"></div><button class="btn buy2" data-act="buy" data-i="${i}" data-r="b"></button>`, function () {
+      const d = C.derive(S, Date.now()), mode = S.settings.buyMode;
+      const vis = i === 0 || S.gens[i] > 0 || S.gens[i - 1] > 0 || S.runEarned >= g.cost * 0.4;
+      const n = mode === 'max' ? Math.max(1, C.maxAffordable(S, i, d)) : mode, cost = C.genCost(S, i, n, d), b = this.ref('b');
+      this.ref('sub').innerHTML = `<b style="color:var(--cyan)">x${S.gens[i]}</b> &middot; <em style="color:var(--gold);font-style:normal">${fmt(g.inc * C.milMult(S.gens[i]) * C.upMult(S, i) * d.global)}</em>/s each`;
+      b.textContent = vis ? `Buy x${n} ¢${fmt(cost)}` : '🔒 Locked'; b.disabled = !vis || S.credits < cost;
+      return vis;
+    }, 'gennode');
+    it.cell = { of: 'gens', dx: 0, dy: i };
+    let prev = 'gen' + i;
+    C.GEN_UPS.forEach((u, j) => {
+      const id = `g${i}u${j}`;
+      const x = add(id, prev, `<b>${u.name}</b><div class="muted small">${g.icon} income x${u.mult}</div><div class="muted small" data-r="req"></div><button class="btn" data-act="gup" data-i="${i}" data-j="${j}" data-r="b"></button>`, function () {
+        const bought = !!(S.genUp[i] & (1 << j)), av = S.gens[i] >= u.req, c = C.genUpCost(i, j), b = this.ref('b');
+        this.ref('req').textContent = bought ? 'Owned' : av ? ' ' : `Needs ${u.req} owned`;
+        this.el.classList.toggle('done', bought);
+        b.disabled = bought || !av || S.credits < c;
+        b.textContent = bought ? '✓ Bought' : av ? '¢ ' + fmt(c) : '🔒 Locked';
+        return av || bought;
+      });
+      x.cell = { of: 'gens', dx: j + 1, dy: i }; x.hline = true; prev = id;
+    });
+  });
+  C.RESEARCH.forEach(r => add(r.id, r.parent || 'root', `<b>🔬 ${r.name}</b><div class="muted small">${r.desc}</div><button class="btn" data-act="res" data-id="${r.id}" data-r="b"></button>`, function () {
+    const done = !!S.research[r.id], av = C.researchAvailable(S, r), b = this.ref('b');
+    this.el.classList.toggle('done', done);
+    b.disabled = done || !av || S.credits < r.cost;
+    b.textContent = done ? '✓ Researched' : av ? '¢ ' + fmt(r.cost) : '🔒 Needs previous';
+    return av;
+  }));
+  // prestige layers
+  const layerNode = (id, tp, icon, name, color, kind, gainFn, base, curFn, label, lockFn, lockTxt, totFn, curName) => add(id, tp,
+    `<b>${icon} ${name}</b><div class="muted small" data-r="info"></div><button class="btn gold" data-act="prestige" data-v="${kind}" data-r="b"></button>`, function () {
+      const g = gainFn(), locked = lockFn(), b = this.ref('b');
+      this.el.style.borderColor = color;
+      this.ref('info').textContent = locked ? lockTxt : g >= 1 ? `Ready: +${fmt(g)} ${curName} (you have ${fmt(totFn())} total)` : `${label}: ${fmt(curFn())} / ${fmt(base)}`;
+      b.disabled = locked || g < 1;
+      b.textContent = g >= 1 && !locked ? `${name} +${fmt(g)}` : name;
+      return !locked;
+    }, 'layer');
+  layerNode('reb', 'root', '♻️', 'Rebirth', '#ffcd4a', 'rebirth', () => C.rebirthGain(S), C.CFG.REB_BASE, () => S.runEarned, 'Earned this run', () => false, '', () => S.sdTotal, 'Stardust');
+  const shopNode = (layer, def, tp) => {
+    const icon = { sd: '✨', dm: '⚫', q: '💫' }[layer], key = C.SHOP_KEY[layer], cur = C.SHOP_CUR[layer];
+    const lockOf = { sd: () => false, dm: () => !(S.st.rebirths >= 2 || S.dmTotal > 0 || S.st.asc > 0 || S.qTotal > 0), q: () => !(S.st.asc >= 1 || S.qTotal > 0 || S.st.col > 0) }[layer];
+    add(def.id, tp, `<div class="t"><b>${def.icon} ${def.name}</b><span class="lv num" data-r="lv"></span></div><div class="muted small" data-r="d"></div><button class="btn gold" data-act="shop" data-layer="${layer}" data-id="${def.id}" data-r="b"></button>`, function () {
+      const l = C.lvl(S, key, def.id), max = l >= def.max, av = C.shopAvailable(S, layer, def) && !lockOf(), b = this.ref('b');
+      this.ref('lv').textContent = `Lv ${l}/${def.max}`; this.ref('d').textContent = def.desc(l);
+      this.el.classList.toggle('max', max);
+      if (max) { b.textContent = 'MAX'; b.disabled = true; }
+      else if (!av) { b.textContent = lockOf() ? '🔒 Layer locked' : '🔒 Needs previous'; b.disabled = true; }
+      else { const c = C.shopCost(def, l); b.textContent = `${icon} ${fmt(c)}`; b.disabled = S[cur] < c; }
+      return av;
+    }, 'shop');
+  };
+  C.SD_SHOP.forEach(d => shopNode('sd', d, d.parent || 'reb'));
+  layerNode('jump', 'reb', '🌌', 'Galaxy Jump', '#b983ff', 'ascend', () => C.ascendGain(S), C.CFG.ASC_BASE, () => S.sdTotal, 'Stardust this galaxy', () => !(S.st.rebirths >= 2 || S.dmTotal > 0 || S.st.asc > 0), 'Unlocks after your 2nd Rebirth', () => S.dmTotal, 'Dark Matter');
+  C.DM_SHOP.forEach(d => shopNode('dm', d, d.parent || 'jump'));
+  layerNode('bang', 'jump', '💥', 'Big Bang', '#ff5fa2', 'collapse', () => C.collapseGain(S), C.CFG.COL_BASE, () => S.dmTotal, 'Dark Matter this universe', () => !(S.st.asc >= 1 || S.qTotal > 0 || S.st.col > 0), 'Unlocks after your first Galaxy Jump', () => S.qTotal, 'Quasars');
+  C.Q_SHOP.forEach(d => shopNode('q', d, d.parent || 'bang'));
+
+  const zoom = { v: .9 };
+  layoutTree(wrap, items);
+  const inner = $('.tree-in', wrap); inner.style.zoom = zoom.v;
+  // drag to pan
+  let drag = null;
+  wrap.addEventListener('mousedown', e => { if (e.target.closest('button,select,input')) return; drag = { x: e.clientX, y: e.clientY, sl: wrap.scrollLeft }; });
+  addEventListener('mouseup', () => drag = null);
+  addEventListener('mousemove', e => { if (drag) wrap.scrollLeft = drag.sl - (e.clientX - drag.x); });
+  panels.tree = {
+    el, zoom(d) { zoom.v = Math.max(.4, Math.min(1.3, zoom.v + d * .1)); inner.style.zoom = zoom.v; },
+    update() {
+      $$('button[data-act=mode]', strip).forEach(b => b.classList.toggle('on', String(b.dataset.v) === String(S.settings.buyMode)));
+      sr.sd.textContent = fmt(S.stardust); sr.dm.textContent = fmt(S.dm); sr.q.textContent = fmt(S.quasar);
+      sr.aReb.style.display = C.slv(S, 'dm_reb') ? '' : 'none'; sr.aAsc.style.display = C.slv(S, 'q_asc') ? '' : 'none';
+      $('[data-act=autoReb]', strip).checked = S.settings.autoReb; $('[data-act=autoRebX]', strip).value = String(S.settings.autoRebX);
+      $('[data-act=autoAsc]', strip).checked = S.settings.autoAsc; $('[data-act=autoAscX]', strip).value = String(S.settings.autoAscX);
+      items.forEach(it => {
+        const av = it.upd();
+        it.el.classList.toggle('locked', !av && !it.el.classList.contains('done'));
+        if (it.line) it.line.classList.toggle('lit', !!av);
+      });
+    },
+  };
+  return el;
+}
+function doPrestige(kind) {
+  const info = {
+    rebirth: { g: C.rebirthGain(S), name: 'Stardust', icon: '✨', resets: 'credits, generators, upgrades and research', keeps: 'Stardust, shops, pets, gems, achievements', fn: C.rebirth, total: S.sdTotal },
+    ascend: { g: C.ascendGain(S), name: 'Dark Matter', icon: '⚫', resets: 'everything above plus all Stardust and the Stardust shop', keeps: 'Dark Matter, its shop, pets, gems, achievements', fn: C.ascend, total: S.dmTotal },
+    collapse: { g: C.collapseGain(S), name: 'Quasars', icon: '💫', resets: 'everything above plus all Dark Matter and its shop', keeps: 'Quasars, their shop, pets, gems, achievements', fn: C.collapse, total: S.qTotal },
+  }[kind];
+  if (info.g < 1) return;
+  const weak = info.total > 0 && info.g < info.total * 0.25;
+  modal(`<h2>${info.icon} Confirm ${kind === 'rebirth' ? 'Rebirth' : kind === 'ascend' ? 'Galaxy Jump' : 'Big Bang'}</h2>
+    <p>You will gain <b>${fmt(info.g)} ${info.name}</b>.</p>
+    <p class="muted small"><b>Resets:</b> ${info.resets}.<br><b>Keeps:</b> ${info.keeps}.</p>
+    ${weak ? `<p style="color:var(--gold)">That is only +${fmt(info.g / info.total * 100, 0)}% on what you already have. You might want to wait a little longer.</p>` : ''}`,
+    [{ t: 'Not yet', cls: 'ghost' }, { t: 'Do it!', cls: 'gold', fn: () => { const g = info.fn(S); if (g) { toast(`${info.icon} +${fmt(g)} ${info.name}!`, 'gold'); S.lastSave = Date.now(); save(); full(); } } }]);
+}
+
+/* ============================================================ PETS */
+function buildPets() {
+  const el = h('<div class="panel" id="p-pets"></div>');
+  const head = h(`<div class="card"><div class="row"><h3 style="margin:0">Equipped Pets</h3><span class="spacer"></span><span class="muted">Pet bonus: <b style="color:var(--gold)" class="num" id="petBonus">x1</b></span><button class="btn ghost" data-act="autoequip">Auto-equip best</button></div>
+    <div class="slots" id="slots"></div><div class="muted small">Each equipped pet adds to your income multiplier. Duplicates level a pet up (2, 4, 8, 16, 32 copies) for +50% of its base power per level. Gems come from achievements, daily rewards, events, rebirths and a slow trickle every minute.</div></div>`);
+  el.appendChild(head);
+  const eggs = h('<div class="eggs"></div>'); el.appendChild(eggs);
+  const eggRefs = {};
+  Object.keys(C.EGGS).forEach(id => {
+    const e = C.EGGS[id];
+    const odds = e.w.map((w, i) => w ? `${C.RARITIES[i].name} ${w}%` : '').filter(Boolean).join(' &middot; ');
+    const x = h(`<div class="egg"><div class="ic">${e.icon}</div><b>${e.name}</b><div class="odds">${odds}</div>
+      <div class="muted small" data-r="free"></div>
+      <div class="row" style="justify-content:center"><button class="btn" data-act="hatch" data-egg="${id}" data-n="1" data-r="b1"></button><button class="btn" data-act="hatch" data-egg="${id}" data-n="10" data-r="b10"></button></div></div>`);
+    const refs = {}; $$('[data-r]', x).forEach(q => refs[q.dataset.r] = q); eggRefs[id] = refs; eggs.appendChild(x);
+  });
+  const grid = h('<div class="petgrid"></div>'); el.appendChild(grid);
+  const cards = C.PETS.map(p => {
+    const rar = C.RARITIES[p.r];
+    const x = h(`<div class="pet" data-act="equip" data-id="${p.id}" style="--c:${rar.color}"><span class="eqb">EQUIPPED</span><div class="ic"></div><div class="nm"></div><div class="rar" style="color:${rar.color}">${rar.name}</div><div class="mm num"></div><div class="muted small" data-r="lv"></div></div>`);
+    grid.appendChild(x); return { x, p, ic: $('.ic', x), nm: $('.nm', x), mm: $('.mm', x), lv: $('[data-r=lv]', x) };
+  });
+  const slotsEl = $('#slots', head);
+  panels.pets = {
+    el, update() {
+      const slots = C.petSlots(S);
+      slotsEl.innerHTML = '';
+      for (let i = 0; i < slots; i++) {
+        const id = S.equipped[i]; const p = id && C.PETS.find(x => x.id === id);
+        slotsEl.appendChild(h(`<div class="slot ${p ? 'f' : ''}" title="${p ? p.name : 'Empty slot'}" ${p ? `style="border-color:${C.RARITIES[p.r].color}"` : ''}>${p ? p.icon : ''}</div>`));
+      }
+      $('#petBonus', head).textContent = 'x' + fmt(1 + C.petSum(S));
+      Object.keys(C.EGGS).forEach(id => {
+        const r = eggRefs[id], free = S.freeEggs[id] || 0, c = C.eggCost(S, id, Date.now());
+        r.free.textContent = free ? `🎟️ ${free} free egg${free > 1 ? 's' : ''}` : ' ';
+        r.b1.textContent = free ? 'Hatch free' : `💎 ${c}`; r.b1.disabled = !free && S.gems < c;
+        r.b10.textContent = `x10 💎 ${c * 10}`; r.b10.disabled = S.gems < c * 10 && free < 10;
+      });
+      cards.forEach(({ x, p, ic, nm, mm, lv }) => {
+        const cnt = S.pets[p.id] || 0, own = cnt > 0;
+        x.classList.toggle('lock', !own); x.classList.toggle('eq', S.equipped.includes(p.id));
+        ic.textContent = own ? p.icon : '❔'; nm.textContent = own ? p.name : '???';
+        mm.textContent = own ? '+' + fmt(C.petMultOf(p, cnt)) + 'x' : '+' + fmt(p.m) + 'x base';
+        const L = C.petLevel(cnt);
+        lv.textContent = own ? `Lv ${L} · ${cnt} owned${L < 6 ? ' · next at ' + Math.pow(2, L) : ' · MAX'}` : 'Not found yet';
+      });
+    },
+  };
+  return el;
+}
+function hatchSeq(egg, n) {
+  const results = [];
+  for (let k = 0; k < n; k++) { const r = C.hatch(S, egg, Math.random, Date.now()); if (!r) break; results.push(r); }
+  if (!results.length) return;
+  C.checkAch(S);
+  modal(`<div class="hatchbox"><div class="egg-big">${C.EGGS[egg].icon}</div><p class="muted">Something is hatching...</p></div>`, [{ t: '...', cls: 'ghost', keep: true }]);
+  $('#mbox .acts .btn').disabled = true;
+  setTimeout(() => {
+    let body;
+    if (results.length === 1) {
+      const r = results[0], rar = C.RARITIES[r.pet.r];
+      body = `<div class="hatchbox reveal" style="--c:${rar.color}"><div class="pic">${r.pet.icon}</div><h2 style="color:${rar.color};margin:6px 0">${r.pet.name}</h2>
+        <div style="color:${rar.color};font-weight:800;text-transform:uppercase;letter-spacing:2px">${rar.name}</div>
+        <p>${r.isNew ? '<b style="color:var(--green)">NEW PET!</b>' : r.levelUp ? `<b style="color:var(--gold)">LEVEL UP! Now Lv ${r.level}</b>` : 'Duplicate, getting closer to the next level.'}</p>
+        <p class="muted small">Income bonus +${fmt(C.petMultOf(r.pet, S.pets[r.pet.id]))}x</p></div>`;
+    } else {
+      body = `<div class="hatchbox reveal"><h2>Hatched ${results.length} eggs</h2><div class="res10">${results.map(r => { const rar = C.RARITIES[r.pet.r]; return `<div style="--c:${rar.color}"><div class="ic">${r.pet.icon}</div>${r.isNew ? '<b style="color:var(--green)">NEW</b>' : r.levelUp ? '<b style="color:var(--gold)">LVL UP</b>' : rar.name}</div>`; }).join('')}</div></div>`;
+    }
+    modal(body, [{ t: 'Awesome!', cls: 'green' }]);
+    full();
+  }, 1100);
+}
+
+/* ============================================================ TROPHIES */
+function buildTrophies() {
+  const el = h('<div class="panel" id="p-trophies"></div>');
+  const head = h('<div class="card"><div class="row"><h3 style="margin:0">Achievements</h3><span class="spacer"></span><span id="achSum" class="muted"></span></div><div class="muted small">Every achievement permanently adds +1% to all income and pays out gems.</div></div>');
+  el.appendChild(head);
+  const grid = h('<div class="grid2"></div>'); el.appendChild(grid);
+  const items = C.ACH.map(a => { const x = h(`<div class="ach"><div class="ai">🏆</div><div><b>${esc(a.name)}</b><div class="muted small">${esc(a.desc)} &middot; 💎 ${a.gems}</div></div></div>`); grid.appendChild(x); return { x, a, ai: $('.ai', x) }; });
+  panels.trophies = {
+    el, update() {
+      items.forEach(({ x, a, ai }) => { const g = !!S.ach[a.id]; x.classList.toggle('got', g); ai.textContent = g ? '🏆' : '🔒'; });
+      $('#achSum').innerHTML = `<b class="num">${C.achCount(S)}</b> / ${C.ACH.length} &middot; income <b style="color:var(--gold)">x${(1 + 0.01 * C.achCount(S)).toFixed(2)}</b>`;
+    },
+  };
+  return el;
+}
+
+/* ============================================================ REWARDS */
+function buildRewards() {
+  const el = h('<div class="panel" id="p-rewards"></div>');
+  const daily = h('<div class="card"><div class="row"><h3 style="margin:0">🎁 Daily Reward</h3><span class="spacer"></span><button class="btn gold" data-act="daily" id="dailyBtn">Claim</button></div><div class="muted small" id="dailyNote" style="margin:6px 0 10px"></div><div class="days" id="days"></div></div>');
+  const ev = h('<div class="card"><h3>⏱️ Timed Events</h3><div class="muted small">A cosmic event starts automatically every 20 minutes and lasts 6 minutes. No clicking required, the bonus just applies while the event is live.</div><div id="evNow" style="margin:10px 0"></div><div id="evList"></div></div>');
+  el.appendChild(daily); el.appendChild(ev);
+  const days = $('#days', daily);
+  C.DAILY.forEach((r, i) => days.appendChild(h(`<div class="day"><div class="muted">Day ${i + 1}</div><div class="ic">${r.egg ? C.EGGS[r.egg].icon : '💎'}</div><div>💎 ${r.gems}</div><div class="muted">${fmtMin(r.secs)} of income</div>${r.egg ? '<div style="color:var(--violet)">+ ' + C.EGGS[r.egg].name + '</div>' : ''}</div>`)));
+  function fmtMin(s) { return s >= 3600 ? (s / 3600) + 'h' : (s / 60) + 'm'; }
+  panels.rewards = {
+    el, update() {
+      const st = C.dailyStatus(S, Date.now());
+      $('#dailyBtn').disabled = !st.canClaim;
+      $('#dailyBtn').textContent = st.canClaim ? 'Claim today\'s reward' : 'Come back tomorrow';
+      $('#dailyNote').textContent = `Streak: ${st.streak} day${st.streak === 1 ? '' : 's'}. Missing a day resets the streak to Day 1.`;
+      $$('.day', days).forEach((d, i) => {
+        d.classList.toggle('today', st.canClaim && i === st.dayIdx);
+        d.classList.toggle('claimed', st.canClaim ? i < st.dayIdx : i <= (st.streak - 1) % 7);
+      });
+      const now = Date.now(), info = C.eventInfo(now);
+      $('#evNow').innerHTML = info.active
+        ? `<div class="evbar active"><span>${info.ev.icon} <b>${info.ev.name}</b> is live: ${info.ev.desc}</span><b class="num">${C.fmtTime(info.left)} left</b></div>`
+        : `<div class="evbar"><span>Next: ${info.next.icon} <b>${info.next.name}</b> (${info.next.desc})</span><b class="num">in ${C.fmtTime(info.nextIn)}</b></div>`;
+      let list = '<div class="muted small" style="margin-bottom:4px">Upcoming schedule</div>';
+      const base = Math.floor(now / C.EV_CYCLE);
+      for (let k = info.active ? 1 : 1; k <= 5; k++) {
+        const t = (base + k) * C.EV_CYCLE, e = C.eventInfo(t + 1000).ev;
+        list += `<div class="row small" style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span>${e.icon} ${e.name}</span><span class="muted">${e.desc}</span><span class="spacer"></span><span class="num">${new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div>`;
+      }
+      $('#evList').innerHTML = list;
+    },
+  };
+  return el;
+}
+
+/* ============================================================ STATS */
+function buildStats() {
+  const el = h('<div class="panel" id="p-stats"></div>');
+  const a = h('<div class="card"><h3>Multipliers</h3><div class="stats" id="mults"></div></div>');
+  const b = h('<div class="card"><h3>Statistics</h3><div class="stats" id="stlist"></div></div>');
+  el.appendChild(a); el.appendChild(b);
+  panels.stats = {
+    el, update() {
+      const d = C.derive(S, Date.now()), st = S.st;
+      const row = (k, v) => `<div><span>${k}</span><span class="num">${v}</span></div>`;
+      $('#mults').innerHTML = [
+        ['Total income / sec', '¢ ' + fmt(d.income)], ['Base (before multipliers)', fmt(d.raw)], ['Total multiplier', 'x' + fmt(d.global)],
+        ['Research', 'x' + fmt(d.researchMult)], ['Stardust', 'x' + fmt(d.sdMult)], ['Dark Matter', 'x' + fmt(d.dmMult)], ['Quasars', 'x' + fmt(d.qMult)],
+        ['Pets', 'x' + fmt(d.petMult)], ['Achievements', 'x' + d.achMult.toFixed(2)], ['Event', d.ev ? 'x' + d.evMult + ' (' + d.ev.name + ')' : 'none'],
+        ['Generator discount', fmt((1 - d.discount) * 100, 0) + '%'],
+      ].map(x => row(...x)).join('');
+      const owned = S.gens.reduce((p, c) => p + c, 0);
+      $('#stlist').innerHTML = [
+        ['Time played', C.fmtTime(st.play)], ['Total credits earned', '¢ ' + fmt(st.earned)], ['Credits this run', '¢ ' + fmt(S.runEarned)], ['Best income / sec', '¢ ' + fmt(st.maxInc)],
+        ['Current run time', C.fmtTime(st.runTime)], ['Rebirths', fmt(st.rebirths, 0)], ['Galaxy Jumps', fmt(st.asc, 0)], ['Big Bangs', fmt(st.col, 0)],
+        ['Fastest rebirth', st.bestRebirthSec ? C.fmtTime(st.bestRebirthSec) : '-'], ['Fastest Galaxy Jump', st.bestAscSec ? C.fmtTime(st.bestAscSec) : '-'],
+        ['Generators owned', fmt(owned, 0)], ['Generators bought (lifetime)', fmt(st.bought, 0)], ['Eggs hatched', fmt(st.hatches, 0)],
+        ['Pets found', Object.keys(S.pets).filter(k => S.pets[k] > 0).length + ' / ' + C.PETS.length], ['Achievements', C.achCount(S) + ' / ' + C.ACH.length],
+        ['Events witnessed', fmt(st.events, 0)], ['Daily rewards claimed', fmt(st.dailyClaims, 0)], ['Earned while away', '¢ ' + fmt(st.offline)],
+        ['Offline limit', fmt(C.offlineCap(S) / 3600, 0) + 'h at ' + Math.round(C.offlineRate(S) * 100) + '%'], ['Started', new Date(st.started).toLocaleDateString()],
+      ].map(x => row(...x)).join('');
+    },
+  };
+  return el;
+}
+
+/* ============================================================ SETTINGS */
+function buildSettings() {
+  const el = h(`<div class="panel" id="p-settings">
+    <div class="card"><h3>💾 Save &amp; Backup</h3><div class="muted small">The game saves automatically every 10 seconds, when you close or hide the tab, and after big actions. Use a backup code to move your save to another device.</div>
+      <div class="row" style="margin-top:10px"><button class="btn green" data-act="savenow">Save now</button><button class="btn" data-act="export">Export save</button><button class="btn ghost" data-act="copy">Copy code</button></div>
+      <textarea id="saveBox" placeholder="Your save code appears here. To import, paste a code here and press Import."></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn gold" data-act="import">Import save</button><span class="muted small" id="saveMsg"></span></div></div>
+    <div class="card"><h3>🎛️ Options</h3><label class="tg"><input type="checkbox" data-act="fx" id="fxChk"> Floating income numbers and orbit animation</label></div>
+    <div class="card"><h3>⚠️ Danger zone</h3><div class="muted small">Deletes everything: credits, prestige, pets, achievements. Cannot be undone (export first!).</div><div class="row" style="margin-top:8px"><button class="btn red" data-act="reset">Hard reset</button></div></div>
+    <div class="card muted small">Orbital Fortune &middot; an idle space tycoon. Credits flow in on their own: buy generators and upgrades, Rebirth, Galaxy Jump and Big Bang your way to the biggest fortune in the universe.</div></div>`);
+  panels.settings = { el, update(force) { if (force) $('#fxChk').checked = S.settings.fx; } };
+  return el;
+}
+
+/* ============================================================ ACTIONS */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t || t.disabled) return;
+  const a = t.dataset.act;
+  if (a === 'tab') setTab(t.dataset.v);
+  else if (a === 'mode') { S.settings.buyMode = t.dataset.v === 'max' ? 'max' : +t.dataset.v; panels.station.update(); panels.tree.update(); }
+  else if (a === 'buy') {
+    const i = +t.dataset.i, mode = S.settings.buyMode;
+    const n = mode === 'max' ? C.maxAffordable(S, i) || 1 : mode;
+    C.buyGen(S, i, n); panels.station.update(); panels.tree.update(); refreshHero();
+  }
+  else if (a === 'gup') { C.buyGenUp(S, +t.dataset.i, +t.dataset.j); panels.tree.update(); }
+  else if (a === 'zoom') panels.tree.zoom(+t.dataset.v);
+  else if (a === 'res') { C.buyResearch(S, t.dataset.id); panels.tree.update(); }
+  else if (a === 'shop') { C.buyShop(S, t.dataset.layer, t.dataset.id); panels.tree.update(); }
+  else if (a === 'prestige') doPrestige(t.dataset.v);
+  else if (a === 'hatch') hatchSeq(t.dataset.egg, +t.dataset.n);
+  else if (a === 'equip') { if (S.pets[t.dataset.id]) { if (!C.toggleEquip(S, t.dataset.id)) toast('No free pet slot. Unequip another pet first.'); panels.pets.update(); } }
+  else if (a === 'autoequip') { C.autoEquipBest(S); panels.pets.update(); }
+  else if (a === 'daily') {
+    const r = C.claimDaily(S, Date.now());
+    if (r) { toast(`🎁 +${fmt(r.credits)} credits, +${r.reward.gems} gems${r.reward.egg ? ', free ' + C.EGGS[r.reward.egg].name : ''}`, 'gold'); C.checkAch(S); save(); }
+    panels.rewards.update();
+  }
+  else if (a === 'savenow') { save(); $('#saveMsg').textContent = 'Saved.'; }
+  else if (a === 'export') { $('#saveBox').value = C.toExport(S); $('#saveBox').select(); $('#saveMsg').textContent = 'Code generated. Copy it somewhere safe.'; }
+  else if (a === 'copy') {
+    const v = C.toExport(S); $('#saveBox').value = v;
+    try { navigator.clipboard.writeText(v).then(() => $('#saveMsg').textContent = 'Copied to clipboard.', () => { $('#saveBox').select(); $('#saveMsg').textContent = 'Select the text and copy it manually.'; }); } catch (err) { $('#saveBox').select(); $('#saveMsg').textContent = 'Select the text and copy it manually.'; }
+  }
+  else if (a === 'import') {
+    try {
+      const n = C.fromExport($('#saveBox').value);
+      modal('<h2>Import this save?</h2><p>This replaces your current progress.</p>', [{ t: 'Cancel', cls: 'ghost' }, { t: 'Import', cls: 'gold', fn: () => { S = n; save(); lastTick = Date.now(); full(); toast('Save imported!', 'green'); } }]);
+    } catch (err) { $('#saveMsg').textContent = 'Import failed: ' + err.message; }
+  }
+  else if (a === 'reset') {
+    modal('<h2>Hard reset?</h2><p>Everything will be deleted. This cannot be undone.</p>', [{ t: 'Keep playing', cls: 'ghost' }, { t: 'Delete everything', cls: 'red', fn: () => { S = C.newState(); S.freeEggs.basic = 1; save(); lastTick = Date.now(); full(); toast('Fresh start!'); } }]);
+  }
+});
+document.addEventListener('change', e => { if (e.target.id === 'fxChk') { S.settings.fx = e.target.checked; $('#planet').style.opacity = S.settings.fx ? 1 : .35; } });
+$('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal' && !$('#mbox .acts .btn[disabled]')) closeModal(); });
+
+/* ============================================================ HERO / LOOP */
+const chipsEl = () => $('#chips');
+function refreshHero() {
+  const now = Date.now(), d = C.derive(S, now);
+  $('#credits').textContent = fmt(S.credits);
+  $('#ips').textContent = '+' + fmt(d.income);
+  $('#gems').textContent = fmt(Math.floor(S.gems), 0);
+  const chips = [];
+  const add = (cls, label, v) => { if (v > 1.0001) chips.push(`<span class="chip ${cls}">${label} <b>x${fmt(v)}</b></span>`); };
+  add('', '🔬 Research', d.researchMult); add('sd', '✨ Stardust', d.sdMult); add('dm', '⚫ Dark Matter', d.dmMult); add('q', '💫 Quasars', d.qMult);
+  add('', '🐾 Pets', d.petMult); add('', '🏆 Trophies', d.achMult); add('ev', d.ev ? d.ev.icon + ' ' + d.ev.name : '', d.evMult);
+  const html = chips.join('');
+  if (chipsEl().dataset.h !== html) { chipsEl().innerHTML = html; chipsEl().dataset.h = html; }
+  // orbits
+  $$('.orbit', $('#planet')).forEach((o, i) => { o.style.display = S.gens[i] > 0 && S.settings.fx ? 'block' : 'none'; });
+  // event bar
+  const info = C.eventInfo(now), bar = $('#evbar');
+  bar.className = 'evbar' + (info.active ? ' active' : '');
+  bar.innerHTML = info.active
+    ? `<span>${info.ev.icon} <b>${info.ev.name}</b> &mdash; ${info.ev.desc}</span><b class="num">${C.fmtTime(info.left)} left</b>`
+    : `<span class="muted">Next event: ${info.next.icon} ${info.next.name} (${info.next.desc})</span><span class="num muted">in ${C.fmtTime(info.nextIn)}</span>`;
+}
+function tabAlerts() {
+  const rg = C.rebirthGain(S);
+  $('#tab-tree').classList.toggle('alert', rg >= 1 && rg >= Math.max(1, S.sdTotal) || C.ascendGain(S) >= Math.max(1, S.dmTotal) || C.collapseGain(S) >= Math.max(1, S.qTotal));
+  const st = C.dailyStatus(S, Date.now());
+  $('#tab-rewards').classList.toggle('alert', st.canClaim);
+  $('#tab-pets').classList.toggle('alert', S.gems >= C.EGGS.basic.cost || Object.values(S.freeEggs).some(x => x > 0));
+}
+function full() { refreshHero(); tabAlerts(); Object.values(panels).forEach(p => p.update && p.update(true)); }
+
+let secAcc = 0, floatAcc = 0, lastEv = -1;
+function loop() {
+  const now = Date.now(); let dt = (now - lastTick) / 1000; lastTick = now;
+  if (dt < 0) dt = 0;
+  if (dt > 5) { // came back after the tab slept
+    const r = C.offline(S, dt, now);
+    if (dt > 30) showAway(r);
+  } else C.tick(S, dt, now);
+  secAcc += dt; floatAcc += dt;
+  if (secAcc >= 1) {
+    secAcc = 0;
+    const al = C.autoAllow(S); if (al) C.autoBuy(S, al, 80);
+    const did = C.autoPrestige(S);
+    if (did) { toast(did === 'rebirth' ? '♻️ Auto-Rebirth!' : '🚀 Auto Galaxy Jump!', 'violet'); full(); }
+    const got = C.checkAch(S);
+    got.forEach(a => toast(`🏆 ${esc(a.name)} (+${a.gems} 💎)`, 'gold'));
+    const info = C.eventInfo(now);
+    if (info.active && info.slot !== S.lastEvSlot) { S.lastEvSlot = info.slot; S.st.events++; toast(`${info.ev.icon} ${info.ev.name}: ${info.ev.desc}!`, 'green'); }
+    tabAlerts();
+    if (tab === 'rewards' || tab === 'stats') panels[tab].update();
+  }
+  if (S.settings.fx && floatAcc >= 1.4 && !document.hidden) {
+    floatAcc = 0;
+    const hm = $('.hero'), f = h(`<div class="float">+${fmt(C.income(S, now))}</div>`);
+    f.style.left = (48 + Math.random() * 40) + '%'; f.style.top = (55 + Math.random() * 25) + '%';
+    hm.appendChild(f); setTimeout(() => f.remove(), 2300);
+  }
+  refreshHero();
+  const p = panels[tab]; if (p && p.update && tab !== 'rewards' && tab !== 'stats' && tab !== 'settings') p.update();
+}
+function showAway(r) {
+  modal(`<h2>👋 Welcome back, commander</h2><p>You were away for <b>${C.fmtTime(r.seconds)}</b>${r.capped ? ` (only the first ${C.fmtTime(r.counted)} count)` : ''}.</p>
+    <p>Your empire earned <b style="color:var(--gold)">¢ ${fmt(r.credits)}</b> and <b>${fmt(r.gems, 0)} 💎</b> while you were gone, at ${Math.round(C.offlineRate(S) * 100)}% efficiency.</p>`, [{ t: 'Collect', cls: 'gold' }]);
+  C.checkAch(S);
+}
+
+/* ============================================================ BACKGROUND */
+function startStars() {
+  const cv = $('#stars'), cx = cv.getContext('2d'); let W, H, stars = [], shoot = null;
+  function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; stars = Array.from({ length: Math.min(190, Math.floor(W * H / 9000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .3, s: Math.random() * .25 + .03, p: Math.random() * 6.28, c: Math.random() < .2 ? '#aab8ff' : Math.random() < .1 ? '#ffd6a0' : '#fff' })); }
+  size(); addEventListener('resize', size);
+  let last = 0;
+  function frame(t) {
+    requestAnimationFrame(frame);
+    if (document.hidden || t - last < 40) return; last = t;
+    cx.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      s.y += s.s; if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+      cx.globalAlpha = .45 + .55 * Math.abs(Math.sin(t / 900 + s.p)); cx.fillStyle = s.c;
+      cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.283); cx.fill();
+    }
+    if (!shoot && Math.random() < .004) shoot = { x: Math.random() * W, y: Math.random() * H * .4, vx: 9 + Math.random() * 6, vy: 4 + Math.random() * 3, l: 1 };
+    if (shoot) {
+      cx.globalAlpha = shoot.l; cx.strokeStyle = '#cfe8ff'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(shoot.x, shoot.y); cx.lineTo(shoot.x - shoot.vx * 6, shoot.y - shoot.vy * 6); cx.stroke();
+      shoot.x += shoot.vx; shoot.y += shoot.vy; shoot.l -= .018; if (shoot.l <= 0) shoot = null;
+    }
+    cx.globalAlpha = 1;
+  }
+  requestAnimationFrame(frame);
+}
+function buildPlanet() {
+  const w = $('#planet');
+  C.GENS.forEach((g, i) => {
+    const size = 100 + i * 20, o = h(`<div class="orbit" style="width:${size}px;height:${size}px;margin:${-size / 2}px 0 0 ${-size / 2}px;animation-duration:${8 + i * 3.5}s;${i % 2 ? 'animation-direction:reverse' : ''}"><span class="sat">${g.icon}</span></div>`);
+    w.appendChild(o);
+  });
+}
+
+/* ============================================================ INIT */
+function init() {
+  S = load();
+  const away = (Date.now() - S.lastSave) / 1000;
+  buildTabs(); buildPlanet(); startStars();
+  const pn = $('#panels');
+  [buildStation, buildTree, buildPets, buildTrophies, buildRewards, buildStats, buildSettings].forEach(f => pn.appendChild(f()));
+  setTab('station');
+  lastTick = Date.now();
+  if (away > 30 && S.st.play > 0) { const r = C.offline(S, away, Date.now()); setTimeout(() => showAway(r), 300); }
+  full();
+  setInterval(loop, 100);
+  setInterval(save, 10000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  addEventListener('pagehide', save);
+  addEventListener('beforeunload', save);
+  window.__OF = { get S() { return S; }, set S(v) { S = v; }, C, full, save, modal, setTab, loop, toast };
+}
+init();
+})();
+
+</script>
+</body>
+</html>
