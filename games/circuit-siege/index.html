@@ -269,6 +269,7 @@ table.keys td:first-child{white-space:nowrap;width:42%}
   #buildMenu{grid-template-columns:repeat(3,76px)}
   #buildMenu .bm{height:78px}
 }
+@media (max-height:520px){#buildMenu .bm{height:62px}#buildMenu .bm canvas{width:26px;height:26px}#buildMenu .bm .n{font-size:9.5px}}
 @media (max-height:460px) and (orientation:landscape){
   :root{--hudTop:44px;--hudBot:58px}
   .tbtn{height:50px;width:52px}.tbtn canvas{width:26px;height:26px}
@@ -379,7 +380,7 @@ table.keys td:first-child{white-space:nowrap;width:42%}
     <table class="keys">
       <tr><td>Click / tap a socket</td><td>Open the build menu (range preview shows before you build)</td></tr>
       <tr><td>Click / tap a tower</td><td>Upgrade, sell, change targeting, view stats</td></tr>
-      <tr class="kbdonly"><td><span class="kbd">1</span>-<span class="kbd">6</span></td><td>Pick a tower, then click a socket to place it</td></tr>
+      <tr class="kbdonly"><td><span class="kbd">1</span>-<span class="kbd">9</span></td><td>Pick a tower, then click a socket to place it</td></tr>
       <tr class="kbdonly"><td><span class="kbd">WASD</span> / <span class="kbd">Arrows</span> + <span class="kbd">Enter</span></td><td>Move the board cursor and build or select without a mouse</td></tr>
       <tr class="kbdonly"><td><span class="kbd">Space</span></td><td>Start wave / call the next wave early</td></tr>
       <tr class="kbdonly"><td><span class="kbd">F</span></td><td>Fast-forward 1x / 2x / 3x</td></tr>
@@ -509,7 +510,7 @@ function persist() {
 
 /* ------------------------------ TOWERS ------------------------------ */
 // levels[0..2] = level 1..3, specs = level 4 choices
-const TOWER_ORDER = ['pulse', 'arc', 'fire', 'rail', 'scram', 'miner'];
+const TOWER_ORDER = ['pulse', 'arc', 'fire', 'mortar', 'rail', 'prism', 'scram', 'amp', 'miner'];
 const TOWERS = {
   pulse: {
     name: 'Pulse Turret', short: 'PULSE', color: '#2bc4ff', cost: 50,
@@ -565,15 +566,15 @@ const TOWERS = {
   },
   scram: {
     name: 'Scrambler', short: 'SCRAM', color: '#ff3ccf', cost: 100,
-    desc: 'Confuses enemies so they walk backward briefly. Reveals Stealth enemies in range.',
+    desc: 'Freezes enemies in place for a moment, then they shrug it off for 2.5s. Reveals Stealth enemies in range.',
     levels: [
-      { range: 2.2, period: 3.0, targets: 2, dur: 1.0 },
-      { range: 2.4, period: 2.7, targets: 3, dur: 1.2, cost: 80 },
-      { range: 2.6, period: 2.4, targets: 4, dur: 1.4, cost: 120 }
+      { range: 2.2, period: 3.0, targets: 2, dur: 1.2 },
+      { range: 2.4, period: 2.7, targets: 3, dur: 1.5, cost: 80 },
+      { range: 2.6, period: 2.4, targets: 4, dur: 1.8, cost: 120 }
     ],
     specs: [
-      { name: 'Logic Bomb', desc: 'Scrambled enemies take +50% damage from all towers.', cost: 220, range: 2.8, period: 2.3, targets: 5, dur: 1.4, vuln: 0.5, color: '#ff8ce6' },
-      { name: 'Recursion', desc: 'Scrambles 8 at once for longer. Even bosses stagger.', cost: 220, range: 3.0, period: 2.0, targets: 8, dur: 2.2, bossDur: 0.6, color: '#c43cff' }
+      { name: 'Logic Bomb', desc: 'Scrambled enemies take +50% damage from all towers (then 2.5s immune).', cost: 220, range: 2.8, period: 2.3, targets: 5, dur: 1.8, vuln: 0.5, color: '#ff8ce6' },
+      { name: 'Recursion', desc: 'Freezes 8 at once for longer. Even bosses are held briefly.', cost: 220, range: 3.0, period: 2.0, targets: 8, dur: 2.5, bossDur: 0.8, color: '#c43cff' }
     ]
   },
   miner: {
@@ -587,6 +588,46 @@ const TOWERS = {
     specs: [
       { name: 'Crypto Farm', desc: 'Huge flat income every wave.', cost: 260, income: 135, color: '#ffe066' },
       { name: 'Interest Engine', desc: '50 credits plus 6% of your banked credits each wave (max 220).', cost: 260, income: 50, interest: 0.06, interestCap: 220, color: '#ffa600' }
+    ]
+  }
+  ,
+  mortar: {
+    name: 'Mortar', short: 'MORTAR', color: '#7a8cff', cost: 110,
+    desc: 'Lobs slow shells that explode in an area. Great against packed lines. Cannot hit very close targets.',
+    levels: [
+      { dmg: 36, rate: 0.6, range: 4.2, splash: 0.85, shells: 1 },
+      { dmg: 58, rate: 0.65, range: 4.5, splash: 0.95, shells: 1, cost: 70 },
+      { dmg: 90, rate: 0.7, range: 4.8, splash: 1.05, shells: 1, cost: 110 }
+    ],
+    specs: [
+      { name: 'Cluster Barrage', desc: 'Fires 4 shells at once in a scattered pattern.', cost: 240, dmg: 62, rate: 0.75, range: 4.8, splash: 0.8, shells: 4, spread: 1.0, color: '#a9b4ff' },
+      { name: 'Napalm Shell', desc: 'Huge blast that sets enemies on fire and slows them.', cost: 240, dmg: 70, rate: 0.6, range: 4.8, splash: 1.3, shells: 1, burn: 60, burnDur: 3, slow: 0.3, color: '#ffb35a' }
+    ]
+  },
+  prism: {
+    name: 'Prism', short: 'PRISM', color: '#ff5a5a', cost: 130,
+    desc: 'Continuous beam. Damage ramps up the longer it stays locked on one target.',
+    levels: [
+      { dps: 22, range: 3.0, ramp: 2.0, rampTime: 3.0, beams: 1 },
+      { dps: 36, range: 3.2, ramp: 2.5, rampTime: 3.0, beams: 1, cost: 90 },
+      { dps: 56, range: 3.4, ramp: 3.0, rampTime: 3.0, beams: 1, cost: 140 }
+    ],
+    specs: [
+      { name: 'Focus Lens', desc: 'Long range beam that ramps to 7x damage. Melts bosses.', cost: 300, dps: 90, range: 4.2, ramp: 6, rampTime: 4, beams: 1, color: '#ffd27a' },
+      { name: 'Split Prism', desc: 'Three beams hit three enemies at once.', cost: 300, dps: 50, range: 3.6, ramp: 1.5, rampTime: 2, beams: 3, color: '#ff9966' }
+    ]
+  },
+  amp: {
+    name: 'Amplifier', short: 'AMP', color: '#5af0e6', cost: 120,
+    desc: 'Does not attack. Boosts damage and fire rate of every tower in its area. Bonuses from different amps do not stack.',
+    levels: [
+      { range: 1.6, dmg: 0.12, rate: 0.10, rng: 0 },
+      { range: 1.8, dmg: 0.20, rate: 0.15, rng: 0.06, cost: 100 },
+      { range: 2.0, dmg: 0.28, rate: 0.20, rng: 0.10, cost: 150 }
+    ],
+    specs: [
+      { name: 'Overdrive Core', desc: 'Towers fire 45% faster.', cost: 300, range: 2.0, dmg: 0.30, rate: 0.45, rng: 0.10, color: '#9ffff4' },
+      { name: 'Targeting Matrix', desc: '+55% damage and +20% range to nearby towers.', cost: 300, range: 2.4, dmg: 0.55, rate: 0.15, rng: 0.20, color: '#5ac8ff' }
     ]
   }
 };
@@ -661,6 +702,7 @@ const TECH = [
   { id: 'rail', name: 'Railgun License', desc: 'Unlocks the Railgun: huge piercing shots at long range.', costs: [2] },
   { id: 'hard', name: 'Core Hardening', desc: '+3 core integrity per rank.', costs: [2, 4] },
   { id: 'miner', name: 'Miner License', desc: 'Unlocks the Miner: earns credits every wave.', costs: [3] },
+  { id: 'prism', name: 'Prism License', desc: 'Unlocks the Prism: a beam that ramps up damage on one target.', costs: [3] },
   { id: 'over', name: 'Overclock', desc: 'Ability: all towers fire 2x speed for 8 seconds. 1 use per board.', costs: [3] },
   { id: 'bulk', name: 'Bulk Compiler', desc: 'Tower upgrades cost 8% less per rank.', costs: [2, 4] },
   { id: 'refund', name: 'Refund Protocol', desc: 'Selling returns 85% instead of 70%.', costs: [2] },
@@ -684,6 +726,7 @@ function spentStars() {
 function towerUnlocked(type) {
   if (type === 'rail') return techRank('rail') > 0;
   if (type === 'miner') return techRank('miner') > 0;
+  if (type === 'prism') return techRank('prism') > 0;
   return true;
 }
 
@@ -767,6 +810,9 @@ const Snd = (() => {
     rail() { if (ok('rail', 0.1)) { tone('sawtooth', 2200, 60, 0.35, 0.12); noise(0.3, 0.2, 'lowpass', 6000, 200); tone('sine', 70, 40, 0.35, 0.18); } },
     fire() { if (ok('fire', 0.35)) noise(0.3, 0.05, 'lowpass', 900, 300, 0, 0.7); },
     scram() { if (ok('scram', 0.12)) { for (let i = 0; i < 5; i++) tone('square', 400 + Math.random() * 900, 200 + Math.random() * 1400, 0.04, 0.04, i * 0.035); } },
+    mortar() { if (ok('mortar', 0.08)) { tone('sine', 140, 50, 0.22, 0.2); noise(0.12, 0.12, 'lowpass', 1200, 300); tone('triangle', 500, 900, 0.3, 0.04, 0.05); } },
+    boom() { if (ok('boom', 0.05)) { tone('sine', 110, 35, 0.3, 0.2); noise(0.28, 0.16, 'lowpass', 2400, 200); } },
+    prism() { if (ok('prism', 0.22)) { tone('sawtooth', 520, 560, 0.25, 0.03); tone('sine', 1040, 1100, 0.25, 0.02); } },
     hit() { if (ok('hit', 0.04)) noise(0.04, 0.05, 'highpass', 2000, 4000); },
     pop() { if (ok('pop', 0.035)) { tone('square', 600 + Math.random() * 200, 120, 0.08, 0.06); noise(0.06, 0.07, 'bandpass', 2500, 600, 0, 1.5); } },
     split() { if (ok('split', 0.08)) { tone('triangle', 500, 1100, 0.1, 0.08); } },
@@ -1055,7 +1101,7 @@ function newRun(mapIdx, diff, snap) {
     wave: 0, credits: 220 + 40 * techRank('seed') - (diff === 'hard' ? 20 : 0),
     hp: maxHp, maxHp,
     towers: [], towerGrid: new Array(GW * GH).fill(null),
-    enemies: [], bullets: [], beams: [], bolts: [], rings: [], parts: [], texts: [],
+    enemies: [], bullets: [], shells: [], beams: [], bolts: [], rings: [], parts: [], texts: [],
     queue: [], simTime: 0, waveLeft: {}, completed: 0,
     phase: 'build', speed: 1, over: false,
     ab: { over: techRank('over') ? charges : 0, purge: techRank('purge') ? charges : 0 },
@@ -1100,7 +1146,8 @@ function placeTower(type, cx, cy, free) {
   const t = {
     id: nextId++, type, cx, cy, x: cx + 0.5, y: cy + 0.5, level: 1, spec: -1, target: 'first',
     cd: 0.2, ang: -Math.PI / 2, kills: 0, dmg: 0, invested: cost, builtWave: G.wave, freeSell: true,
-    disT: 0, recoil: 0, anim: 0, flash: 0.4, s: null, twinPending: 0, twinRef: null, earned: 0
+    disT: 0, recoil: 0, anim: 0, flash: 0.4, s: null, twinPending: 0, twinRef: null, earned: 0,
+    bd: 1, br: 1, brg: 1, ramp: 0, lockId: 0, beamTargets: null, links: null
   };
   t.s = towerStats(t);
   G.towers.push(t);
@@ -1143,7 +1190,7 @@ function spawnEnemy(type, path, d, wave, hpF = 1) {
   e.maxShield = (def.shield || 0) * m; e.shield = e.maxShield; e.shRegen = 0;
   e.speed = def.speed * (G.diff === 'hard' ? 1.08 : 1) * (1 + Math.min(0.25, (wave - 1) * 0.006));
   e.slow = 0; e.slowT = 0; e.burn = 0; e.burnT = 0; e.burnSrc = null;
-  e.confT = 0; e.stunT = 0; e.vulnT = 0; e.vuln = 0; e.brittleT = 0; e.brittle = 0; e.revealT = 0;
+  e.scrIm = 0; e.stunIm = 0; e.confT = 0; e.stunT = 0; e.vulnT = 0; e.vuln = 0; e.brittleT = 0; e.brittle = 0; e.revealT = 0;
   e.flash = 0; e.acc = 0; e.accT = 0; e.alive = true; e.abT = def.boss ? 4 : 2; e.abI = 0; e.surgeT = 0;
   e.charge = 0; e.wob = Math.random() * TAU; e.size = def.size; e.dir = 1;
   pathPos(path, d, tmpPos); e.x = tmpPos.x; e.y = tmpPos.y; e.ang = tmpPos.ang;
@@ -1168,6 +1215,7 @@ function hurt(e, amt, t, kind) {
   let m = 1;
   const r = e.def.resist && e.def.resist[kind];
   if (r && !(t && t.s.pierceArmor)) m *= r;
+  if (t && t.bd > 1) m *= t.bd;
   if (e.vulnT > 0) m *= 1 + e.vuln;
   if (e.brittleT > 0) m *= 1 + e.brittle;
   amt *= m;
@@ -1382,6 +1430,7 @@ function step() {
   updateEnemies();
   updateTowers();
   updateBullets();
+  updateShells();
   FX.update(DT);
   // compact enemies
   let j = 0;
@@ -1406,6 +1455,8 @@ function updateEnemies() {
     if (e.brittleT > 0) e.brittleT -= DT;
     if (e.revealT > 0) e.revealT -= DT;
     if (e.stunT > 0) e.stunT -= DT;
+    if (e.scrIm > 0) e.scrIm -= DT;
+    if (e.stunIm > 0) e.stunIm -= DT;
     if (e.surgeT > 0) e.surgeT -= DT;
     // shield regen
     if (e.maxShield > 0 && e.shield < e.maxShield) {
@@ -1429,8 +1480,8 @@ function updateEnemies() {
     const sp = effSpeed(e);
     if (e.confT > 0) {
       e.confT -= DT;
-      e.d = Math.max(0, e.d - sp * 0.85 * DT);
-      e.dir = -1;
+      if (e.confT <= 0) e.scrIm = 2.5;
+      e.dir = 1;
     } else {
       e.d += sp * DT; e.dir = 1;
     }
@@ -1526,17 +1577,33 @@ function aimAt(t, e) {
 function updateTowers() {
   const g = G;
   const oc = g.overT > 0 ? 2 : 1;
+  for (const t of g.towers) { t.bd = 1; t.br = 1; t.brg = 1; t.links = null; }
+  for (const a of g.towers) {
+    if (a.type !== 'amp' || a.disT > 0) continue;
+    const as = a.s, r2 = as.range * as.range;
+    a.links = [];
+    for (const t of g.towers) {
+      if (t === a || t.type === 'amp' || t.type === 'miner') continue;
+      const dx = t.x - a.x, dy = t.y - a.y;
+      if (dx * dx + dy * dy > r2) continue;
+      a.links.push(t);
+      if (1 + as.dmg > t.bd) t.bd = 1 + as.dmg;
+      if (1 + as.rate > t.br) t.br = 1 + as.rate;
+      if (1 + as.rng > t.brg) t.brg = 1 + as.rng;
+    }
+  }
   for (const t of g.towers) {
     if (t.flash > 0) t.flash -= DT;
     if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - DT * 6);
     if (t.anim > 0) t.anim = Math.max(0, t.anim - DT * 1.5);
     if (t.disT > 0) { t.disT -= DT; continue; }
     const s = t.s;
-    if (t.cd > 0) t.cd -= DT * oc;
+    const R = (s.range || 0) * t.brg;
+    if (t.cd > 0) t.cd -= DT * oc * t.br;
     switch (t.type) {
       case 'pulse': {
         if (t.cd > 0) break;
-        const e = findTarget(t, s.range, t.target);
+        const e = findTarget(t, R, t.target);
         if (!e) break;
         aimAt(t, e);
         t.cd += 1 / s.rate; if (t.cd < 0) t.cd = 0;
@@ -1547,7 +1614,7 @@ function updateTowers() {
       }
       case 'arc': {
         if (t.cd > 0) break;
-        const e = findTarget(t, s.range, t.target);
+        const e = findTarget(t, R, t.target);
         if (!e) break;
         aimAt(t, e);
         t.cd += 1 / s.rate; if (t.cd < 0) t.cd = 0;
@@ -1561,7 +1628,7 @@ function updateTowers() {
         if (t.cd > 0) break;
         t.cd = 0.2;
         let any = false;
-        const r = s.range;
+        const r = R;
         for (const e of g.enemies) {
           if (!e.alive || !inRange(t, e, r)) continue;
           any = true;
@@ -1580,12 +1647,12 @@ function updateTowers() {
         if (t.twinPending > 0) {
           t.twinPending -= DT;
           if (t.twinPending <= 0) {
-            const e2 = (t.twinRef && t.twinRef.alive && visible(t.twinRef) && inRange(t, t.twinRef, s.range)) ? t.twinRef : findTarget(t, s.range, t.target);
+            const e2 = (t.twinRef && t.twinRef.alive && visible(t.twinRef) && inRange(t, t.twinRef, R)) ? t.twinRef : findTarget(t, R, t.target);
             if (e2) { aimAt(t, e2); railShot(t, e2, 1); }
           }
         }
         if (t.cd > 0) break;
-        const e = findTarget(t, s.range, t.target);
+        const e = findTarget(t, R, t.target);
         if (!e) break;
         aimAt(t, e);
         t.cd += 1 / s.rate; if (t.cd < 0) t.cd = 0;
@@ -1595,13 +1662,13 @@ function updateTowers() {
       }
       case 'scram': {
         // reveal stealth in range every tick
-        const r = s.range;
+        const r = R;
         for (const e of g.enemies) if (e.alive && e.def.stealth && inRange(t, e, r)) e.revealT = 0.25;
         if (t.cd > 0) break;
         const bossDur = s.bossDur || 0;
         const picked = [];
         for (let k = 0; k < s.targets; k++) {
-          const e = findTarget(t, r, t.target, x => x.confT <= 0 && picked.indexOf(x) < 0 && (!x.def.boss || bossDur > 0));
+          const e = findTarget(t, r, t.target, x => x.confT <= 0 && x.scrIm <= 0 && picked.indexOf(x) < 0 && (!x.def.boss || bossDur > 0));
           if (!e) break;
           picked.push(e);
         }
@@ -1616,6 +1683,45 @@ function updateTowers() {
         t.recoil = 1;
         FX.ring(t.x, t.y, r, s.color || TOWERS.scram.color, 0.45, 2);
         sfx.scram();
+        break;
+      }
+      case 'mortar': {
+        if (t.cd > 0) break;
+        const e = findTarget(t, R, t.target, x => { const dx = x.x - t.x, dy = x.y - t.y; return dx * dx + dy * dy >= 1.1; });
+        if (!e) break;
+        aimAt(t, e);
+        t.cd += 1 / s.rate; if (t.cd < 0) t.cd = 0;
+        fireShells(t, e);
+        t.recoil = 1;
+        sfx.mortar();
+        break;
+      }
+      case 'prism': {
+        const nb = s.beams || 1;
+        const keep = [];
+        if (t.beamTargets) for (const e of t.beamTargets) if (e.alive && visible(e) && onBoard(e) && inRange(t, e, R)) keep.push(e);
+        while (keep.length < nb) {
+          const e = findTarget(t, R, t.target, x => keep.indexOf(x) < 0);
+          if (!e) break;
+          keep.push(e);
+        }
+        t.beamTargets = keep;
+        if (keep.length) {
+          const p = keep[0];
+          if (t.lockId !== p.id) { t.lockId = p.id; t.ramp *= 0.3; }
+          t.ramp = Math.min(1, t.ramp + DT * oc * t.br / s.rampTime);
+          aimAt(t, p);
+          const mult = 1 + s.ramp * t.ramp;
+          for (let i = 0; i < keep.length; i++) {
+            hurt(keep[i], s.dps * mult * DT * oc * t.br, t, 'prism');
+            if (Math.random() < 0.12) FX.spark(keep[i].x, keep[i].y, s.color || '#ff5a5a', 1);
+          }
+          sfx.prism();
+        } else { t.ramp = Math.max(0, t.ramp - DT * 1.5); t.lockId = 0; }
+        break;
+      }
+      case 'amp': {
+        t.ang += DT * 0.8;
         break;
       }
       case 'miner': {
@@ -1674,7 +1780,7 @@ function chainLightning(t, first) {
   let dmg = s.dmg;
   const fo = s.falloff || 0.82;
   for (const e of hit) {
-    if (s.stun) e.stunT = Math.max(e.stunT, e.def.boss ? s.stun * 0.33 : s.stun);
+    if (s.stun && e.stunIm <= 0) { e.stunT = e.def.boss ? s.stun * 0.33 : s.stun; e.stunIm = e.stunT + 1.5; }
     hurt(e, dmg, t, 'arc');
     FX.spark(pts[hit.indexOf(e) + 1].x, pts[hit.indexOf(e) + 1].y, '#e0c8ff', 3);
     dmg *= fo;
@@ -1684,7 +1790,7 @@ function railShot(t, target, barrel) {
   const s = t.s;
   const ang = Math.atan2(target.y - t.y, target.x - t.x);
   const dx = Math.cos(ang), dy = Math.sin(ang);
-  const len = s.range + 0.6;
+  const len = s.range * (t.brg || 1) + 0.6;
   const cand = [];
   for (const e of G.enemies) {
     if (!e.alive || !visible(e)) continue;
@@ -1703,6 +1809,58 @@ function railShot(t, target, barrel) {
   t.recoil = 1;
   FX.shake(t.spec === 0 ? 0.35 : 0.12);
   sfx.rail();
+}
+
+/* ------------------------------ MORTAR SHELLS ------------------------------ */
+function fireShells(t, e) {
+  const s = t.s;
+  const n = s.shells || 1;
+  const near = [];
+  if (n > 1) {
+    for (const o of G.enemies) if (o !== e && o.alive && onBoard(o) && Math.hypot(o.x - e.x, o.y - e.y) < 2.2) near.push(o);
+    near.sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y));
+  }
+  for (let i = 0; i < n; i++) {
+    const tg = i === 0 ? e : (near[i - 1] || e);
+    const dist = Math.hypot(tg.x - t.x, tg.y - t.y);
+    const dur = clamp(dist / 5, 0.55, 1.3);
+    let d = tg.d + effSpeed(tg) * dur * (tg.confT > 0 ? 0 : 1);
+    d = clamp(d, 0, tg.path.len);
+    pathPos(tg.path, d, tmpPos);
+    let tx = tmpPos.x, ty = tmpPos.y;
+    if (n > 1) { const sp = s.spread || 0.8; tx += rand(-sp, sp) * (i ? 0.7 : 0.25); ty += rand(-sp, sp) * (i ? 0.7 : 0.25); }
+    G.shells.push({ sx: t.x + Math.cos(t.ang) * 0.3, sy: t.y + Math.sin(t.ang) * 0.3, tx, ty, t: 0, dur, src: t, dmg: s.dmg, splash: s.splash, burn: s.burn || 0, burnDur: s.burnDur || 0, slow: s.slow || 0, col: s.color || TOWERS.mortar.color });
+  }
+}
+function updateShells() {
+  const ss = G.shells;
+  let j = 0;
+  for (let i = 0; i < ss.length; i++) {
+    const sh = ss[i];
+    sh.t += DT;
+    if (sh.t >= sh.dur) { explodeShell(sh); continue; }
+    ss[j++] = sh;
+  }
+  ss.length = j;
+}
+function explodeShell(sh) {
+  const r = sh.splash;
+  const t = G.towers.indexOf(sh.src) >= 0 ? sh.src : null;
+  const list = G.enemies;
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    if (!e.alive || !onBoard(e)) continue;
+    const dx = e.x - sh.tx, dy = e.y - sh.ty, rr = r + e.size * 0.4;
+    if (dx * dx + dy * dy > rr * rr) continue;
+    hurt(e, sh.dmg, t, 'mortar');
+    if (sh.burn && e.alive) { e.burn = Math.max(e.burn, sh.burn); e.burnT = Math.max(e.burnT, sh.burnDur); e.burnSrc = t; }
+    if (sh.slow && e.alive) { if (sh.slow > e.slow) e.slow = sh.slow; e.slowT = Math.max(e.slowT, 1.5); }
+  }
+  FX.burst(sh.tx, sh.ty, sh.col, 16, 3.2, 0.1, 0.5);
+  FX.burst(sh.tx, sh.ty, '#ffffff', 5, 2, 0.06, 0.25);
+  FX.ring(sh.tx, sh.ty, r, sh.col, 0.35, 3);
+  FX.shake(0.12);
+  sfx.boom();
 }
 
 /* =====================================================================
@@ -2031,6 +2189,42 @@ function drawTowerShape(c, type, level, spec, ang, recoil, t, time) {
       c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 0.05 + recoil * 0.05, 0, TAU); c.fill();
       break;
     }
+    case 'mortar': {
+      c.rotate(ang);
+      c.fillStyle = '#10142a'; c.beginPath(); c.arc(0, 0, 0.27, 0, TAU); c.fill();
+      c.strokeStyle = col; c.lineWidth = 0.05; c.stroke();
+      c.fillStyle = col;
+      if (spec === 0) { c.fillRect(-0.02 - rc, -0.25, 0.3, 0.09); c.fillRect(-0.02 - rc, 0.16, 0.3, 0.09); }
+      c.fillRect(-0.05 - rc * 1.6, -0.12, 0.44, 0.24);
+      c.fillStyle = '#05070c'; c.fillRect(0.3 - rc * 1.6, -0.07, 0.09, 0.14);
+      if (spec === 1) { c.fillStyle = '#ffb35a'; c.beginPath(); c.arc(-0.1, 0, 0.07, 0, TAU); c.fill(); }
+      break;
+    }
+    case 'prism': {
+      const rp = t ? t.ramp : 0;
+      c.rotate(ang);
+      c.fillStyle = '#1a0a0e';
+      c.beginPath(); c.moveTo(0.3, 0); c.lineTo(-0.24, -0.26); c.lineTo(-0.24, 0.26); c.closePath(); c.fill();
+      c.strokeStyle = col; c.lineWidth = 0.05; c.stroke();
+      if (spec === 1) { c.beginPath(); c.moveTo(0.34, -0.1); c.lineTo(0.34, 0.1); c.moveTo(0.3, 0); c.lineTo(0.34, 0); c.stroke(); }
+      c.fillStyle = '#fff'; c.globalAlpha = 0.35 + rp * 0.65;
+      c.beginPath(); c.arc(-0.02, 0, 0.07 + rp * 0.07, 0, TAU); c.fill();
+      c.globalAlpha = 1;
+      break;
+    }
+    case 'amp': {
+      const pl = 0.5 + 0.5 * Math.sin(time * 3);
+      c.strokeStyle = col; c.lineWidth = 0.045;
+      c.globalAlpha = 0.5 + pl * 0.4;
+      c.strokeRect(-0.24, -0.24, 0.48, 0.48);
+      c.globalAlpha = 1;
+      c.rotate(ang);
+      c.fillStyle = col;
+      for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); c.beginPath(); c.moveTo(0.14, -0.06); c.lineTo(0.3, 0); c.lineTo(0.14, 0.06); c.closePath(); c.fill(); }
+      c.fillStyle = '#05070c'; c.beginPath(); c.arc(0, 0, 0.11, 0, TAU); c.fill();
+      c.fillStyle = col; c.beginPath(); c.arc(0, 0, 0.06 + pl * 0.02, 0, TAU); c.fill();
+      break;
+    }
     case 'miner': {
       c.rotate(ang);
       c.fillStyle = col;
@@ -2272,8 +2466,17 @@ function render(time) {
   drawPorts(time);
   // ranges under towers
   const sel = g.selected;
-  if (sel) drawRange(sel.x, sel.y, rangeOf(sel.type, sel.s), sel.s.color || TOWERS[sel.type].color, time, true);
+  if (sel) drawRange(sel.x, sel.y, rangeOf(sel.type, sel.s) * (sel.brg || 1), sel.s.color || TOWERS[sel.type].color, time, true);
   drawPlacementGhost(time);
+  for (const a of g.towers) {
+    if (!a.links || !a.links.length) continue;
+    ctx.strokeStyle = a.s.color || '#5af0e6'; ctx.globalAlpha = 0.22; ctx.lineWidth = 0.035;
+    ctx.setLineDash([0.12, 0.12]); ctx.lineDashOffset = -time * 0.5;
+    ctx.beginPath();
+    for (const t of a.links) { ctx.moveTo(a.x, a.y); ctx.lineTo(t.x, t.y); }
+    ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0; ctx.globalAlpha = 1;
+  }
   for (const t of g.towers) {
     ctx.save(); ctx.translate(t.x, t.y);
     if (g.overT > 0 && t.type !== 'miner') {
@@ -2297,7 +2500,7 @@ function render(time) {
   ctx.restore();
   drawScreenOverlay(time);
 }
-function rangeOf(type, s) { return type === 'miner' ? 0 : s.range; }
+function rangeOf(type, s) { return type === 'miner' ? 0 : s.range || 0; }
 function isPathActive(p) {
   const w = G.phase === 'build' ? G.wave + 1 : Math.max(1, G.wave);
   return w >= p.from && w <= p.to;
@@ -2321,12 +2524,26 @@ function drawTraces(time) {
   for (const p of act) { ctx.strokeStyle = '#0b2c3c'; ctx.lineWidth = 0.52; strokePath(p); }
   for (const p of act) { ctx.strokeStyle = 'rgba(43,196,255,0.55)'; ctx.lineWidth = 0.035; ctx.save(); ctx.translate(0, 0); strokeEdges(p); ctx.restore(); }
   for (const p of act) { ctx.strokeStyle = 'rgba(120,220,255,0.85)'; ctx.lineWidth = 0.08; strokePath(p); }
-  // flowing data pulses
-  ctx.setLineDash([0.14, 0.86]);
-  ctx.lineDashOffset = -(time * 1.6) % 1;
-  ctx.strokeStyle = '#eafaff'; ctx.lineWidth = 0.14;
-  for (const p of act) strokePath(p);
-  ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  // direction arrows: shown on a fresh board, fade out once the first wave starts
+  const target = G.wave === 0 ? 1 : 0;
+  G.arrowA = (G.arrowA == null ? 1 : G.arrowA) + (target - (G.arrowA == null ? 1 : G.arrowA)) * 0.12;
+  if (G.arrowA > 0.01) {
+    const gap = 0.85, off = (time * 1.1) % gap;
+    ctx.lineWidth = 0.1; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const p of act) {
+      for (let d = off; d < p.len - 0.2; d += gap) {
+        pathPos(p, d, tmpPos);
+        if (tmpPos.x < -0.3 || tmpPos.y < -0.3 || tmpPos.x > GW + 0.3 || tmpPos.y > GH + 0.3) continue;
+        const near = Math.min(d, p.len - d);
+        ctx.save(); ctx.translate(tmpPos.x, tmpPos.y); ctx.rotate(tmpPos.ang);
+        ctx.globalAlpha = G.arrowA * Math.min(1, 0.4 + near * 0.6);
+        ctx.strokeStyle = '#ffe066'; ctx.shadowColor = '#ffc800'; ctx.shadowBlur = rfx() ? 0 : 8;
+        ctx.beginPath(); ctx.moveTo(-0.17, -0.2); ctx.lineTo(0.1, 0); ctx.lineTo(-0.17, 0.2); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  }
 }
 function strokeEdges(p) {
   // two thin rails either side of the trace
@@ -2495,6 +2712,14 @@ function drawEnemies(time) {
       ctx.beginPath(); ctx.arc(e.x, e.y, e.size * 0.7, 0, TAU); ctx.stroke();
       ctx.globalAlpha = 0.08 * f; ctx.fillStyle = '#7fe3ff'; ctx.fill(); ctx.globalAlpha = 1;
     }
+    // frozen
+    if (e.confT > 0) {
+      ctx.globalAlpha = 0.28; ctx.fillStyle = '#bfefff';
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.size * 0.62, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.9; ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 0.04;
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.size * 0.62, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     // confusion swirl
     if (e.confT > 0) {
       ctx.strokeStyle = '#ff3ccf'; ctx.lineWidth = 0.04;
@@ -2522,7 +2747,35 @@ function drawBullets() {
 }
 function drawFxWorld() {
   const g = G;
+  // mortar shells (shadow on ground, shell in the air)
+  for (const sh of g.shells) {
+    const f = sh.t / sh.dur;
+    const gx = lerp(sh.sx, sh.tx, f), gy = lerp(sh.sy, sh.ty, f);
+    const h = Math.sin(Math.PI * f) * Math.min(1.4, 0.4 + Math.hypot(sh.tx - sh.sx, sh.ty - sh.sy) * 0.18);
+    ctx.globalAlpha = 0.25 + 0.2 * f; ctx.strokeStyle = sh.col; ctx.lineWidth = 0.04;
+    ctx.beginPath(); ctx.arc(sh.tx, sh.ty, sh.splash * (0.6 + 0.4 * f), 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 0.35; ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.arc(gx, gy, 0.07, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = sh.col;
+    ctx.beginPath(); ctx.arc(gx, gy - h, 0.09, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx, gy - h, 0.04, 0, TAU); ctx.fill();
+  }
   ctx.globalCompositeOperation = 'lighter';
+  // prism beams
+  for (const t of g.towers) {
+    if (t.type !== 'prism' || t.disT > 0 || !t.beamTargets) continue;
+    const col = t.s.color || TOWERS.prism.color, w = 0.05 + 0.11 * t.ramp;
+    for (const e of t.beamTargets) {
+      if (!e.alive) continue;
+      const ox = t.x + Math.cos(t.ang) * 0.3, oy = t.y + Math.sin(t.ang) * 0.3;
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.45; ctx.lineWidth = w * 2.4;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(e.x, e.y); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.9; ctx.lineWidth = w * 0.7;
+      ctx.stroke();
+      ctx.globalAlpha = 0.8; ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(e.x, e.y, 0.05 + 0.08 * t.ramp, 0, TAU); ctx.fill();
+    }
+  }
   // beams
   for (const b of g.beams) {
     const f = b.life / b.max;
@@ -2846,7 +3099,7 @@ const UI = (() => {
       const d = TOWERS[k];
       const el = document.createElement('div'); el.className = 'hcell';
       const c = document.createElement('canvas'); iconTower(c, k); el.appendChild(c);
-      el.insertAdjacentHTML('beforeend', `<div><b style="color:${d.color}">${esc(d.name)} <span class="muted" style="font-family:var(--mono);font-size:12px">${d.cost}</span></b><span>${esc(d.desc)}${k === 'rail' || k === 'miner' ? ' <i>(Tech Lab unlock)</i>' : ''}</span></div>`);
+      el.insertAdjacentHTML('beforeend', `<div><b style="color:${d.color}">${esc(d.name)} <span class="muted" style="font-family:var(--mono);font-size:12px">${d.cost}</span></b><span>${esc(d.desc)}${k === 'rail' || k === 'miner' || k === 'prism' ? ' <i>(Tech Lab unlock)</i>' : ''}</span></div>`);
       ht.appendChild(el);
     }
     const he = $('howEnemies');
@@ -3113,9 +3366,12 @@ const UI = (() => {
       case 'fire': rows.push(['BURN', s.burn + '/s' + up(s.burn, nx && nx.burn)], ['SLOW', Math.round(s.slow * 100) + '%' + up(s.slow, nx && nx.slow, v => Math.round(v * 100) + '%')], ['RANGE', r1(s.range) + up(s.range, nx && nx.range, r1)], ['BRITTLE', s.brittle ? '+' + Math.round(s.brittle * 100) + '%' : '-']); break;
       case 'rail': rows.push(['DMG', s.dmg + up(s.dmg, nx && nx.dmg)], ['PIERCE', (s.pierce > 50 ? '∞' : s.pierce) + up(s.pierce, nx && nx.pierce)], ['RATE', r1(s.rate * (s.twin ? 2 : 1)) + '/s'], ['RANGE', r1(s.range) + up(s.range, nx && nx.range, r1)], ['DPS', fmt(s.dmg * s.rate * (s.twin ? 2 : 1))]); break;
       case 'scram': rows.push(['TARGETS', s.targets + up(s.targets, nx && nx.targets)], ['DURATION', r1(s.dur) + 's' + up(s.dur, nx && nx.dur, r1)], ['EVERY', r1(s.period) + 's' + up(s.period, nx && nx.period, r1)], ['RANGE', r1(s.range) + up(s.range, nx && nx.range, r1)]); break;
+      case 'mortar': rows.push(['DMG', s.dmg + up(s.dmg, nx && nx.dmg)], ['SHELLS', s.shells], ['RATE', r1(s.rate) + '/s'], ['RANGE', r1(s.range) + up(s.range, nx && nx.range, r1)], ['BLAST', r1(s.splash) + up(s.splash, nx && nx.splash, r1)], ['DPS', fmt(s.dmg * s.rate * s.shells)]); break;
+      case 'prism': rows.push(['DPS', s.dps + up(s.dps, nx && nx.dps)], ['RAMP', '\u00D7' + r1(1 + s.ramp) + up(s.ramp, nx && nx.ramp, v => '\u00D7' + r1(1 + v))], ['RANGE', r1(s.range) + up(s.range, nx && nx.range, r1)], ['BEAMS', s.beams]); break;
+      case 'amp': rows.push(['DAMAGE', '+' + Math.round(s.dmg * 100) + '%' + up(s.dmg, nx && nx.dmg, v => '+' + Math.round(v * 100) + '%')], ['FIRE RATE', '+' + Math.round(s.rate * 100) + '%' + up(s.rate, nx && nx.rate, v => '+' + Math.round(v * 100) + '%')], ['RANGE', '+' + Math.round(s.rng * 100) + '%'], ['AREA', r1(s.range) + up(s.range, nx && nx.range, r1)], ['BOOSTING', (t.links ? t.links.length : 0) + ' towers']); break;
       case 'miner': rows.push(['INCOME', s.income + '/wave' + up(s.income, nx && nx.income)], ['EARNED', '<b data-live="earned">' + fmt(t.earned) + '</b>']); if (s.interest) rows.push(['INTEREST', Math.round(s.interest * 100) + '%']); break;
     }
-    if (t.type !== 'miner') rows.push(['KILLS', `<b data-live="kills">${fmt(t.kills)}</b>`], ['DAMAGE', `<b data-live="dmg">${fmt(t.dmg)}</b>`]);
+    if (t.type !== 'miner' && t.type !== 'amp') rows.push(['KILLS', `<b data-live="kills">${fmt(t.kills)}</b>`], ['DAMAGE', `<b data-live="dmg">${fmt(t.dmg)}</b>`]);
     return rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
   }
   function renderPanel() {
@@ -3130,7 +3386,7 @@ const UI = (() => {
       const desc = t.spec >= 0 ? d.specs[t.spec].desc : d.desc;
       let html = `<div class="tp-h"><canvas></canvas><div><div class="tp-n" style="color:${t.s.color || d.color}">${esc(name)}</div><div class="tp-l">LEVEL ${t.level}${t.level === 4 ? ' · SPECIALIZED' : ''}</div></div><button class="tp-x" data-a="close" aria-label="Close">&times;</button></div>`;
       html += `<div class="tp-stats">${statRows(t)}</div>`;
-      if (t.type !== 'miner' && t.type !== 'fire') {
+      if (t.type !== 'miner' && t.type !== 'fire' && t.type !== 'amp') {
         html += `<div class="tp-tg">${TARGET_MODES.map(m => `<button data-a="tg" data-m="${m}" class="${t.target === m ? 'on' : ''}">${TARGET_LABEL[m]}</button>`).join('')}</div>`;
       }
       html += '<div class="tp-act">';
@@ -3228,7 +3484,7 @@ const UI = (() => {
     const touch = lastPointerType === 'touch' || document.body.classList.contains('touch');
     h.innerHTML = touch
       ? `<b>QUICK CONTROLS</b><br>Tap a <b>socket</b> beside the glowing trace to build. Tap a tower twice in the menu to confirm.<br>Tap a tower to upgrade or sell. <b>START</b> sends the wave. <b>1x</b> speeds up, <b>&#10074;&#10074;</b> pauses.`
-      : `<b>QUICK CONTROLS</b><br>Click a <b>socket</b> beside the glowing trace to build (or press <span class="kbd">1</span>-<span class="kbd">6</span> then click). Click a tower to upgrade.<br><span class="kbd">Space</span> start wave · <span class="kbd">F</span> speed · <span class="kbd">U</span> upgrade · <span class="kbd">S</span> sell · <span class="kbd">WASD</span> cursor · <span class="kbd">Esc</span> pause`;
+      : `<b>QUICK CONTROLS</b><br>Click a <b>socket</b> beside the glowing trace to build (or press <span class="kbd">1</span>-<span class="kbd">9</span> then click). Click a tower to upgrade.<br><span class="kbd">Space</span> start wave · <span class="kbd">F</span> speed · <span class="kbd">U</span> upgrade · <span class="kbd">S</span> sell · <span class="kbd">WASD</span> cursor · <span class="kbd">Esc</span> pause`;
     h.classList.remove('hidden');
     ctrlHintTimer = 12;
     h.onclick = () => h.classList.add('hidden');
@@ -3432,7 +3688,7 @@ window.addEventListener('keydown', e => {
     case 'KeyU': UI.upgradeSelected(); break;
     case 'KeyS': case 'KeyX': case 'Delete': case 'Backspace': UI.sellSelected(); break;
     case 'KeyT':
-      if (g.selected && g.selected.type !== 'fire' && g.selected.type !== 'miner') {
+      if (g.selected && !['fire', 'miner', 'amp'].includes(g.selected.type)) {
         const i = TARGET_MODES.indexOf(g.selected.target);
         g.selected.target = TARGET_MODES[(i + 1) % 4]; sfx.click(); UI.renderPanel();
       }
@@ -3451,7 +3707,7 @@ window.addEventListener('keydown', e => {
       break;
     }
     default: {
-      const m = /^Digit([1-6])$/.exec(code) || /^Numpad([1-6])$/.exec(code);
+      const m = /^Digit([1-9])$/.exec(code) || /^Numpad([1-9])$/.exec(code);
       if (m) {
         const k = TOWER_ORDER[+m[1] - 1];
         if (g.selected && g.selected.level === 3 && (m[1] === '1' || m[1] === '2')) { UI.specSelected(+m[1] - 1); break; }
