@@ -263,11 +263,19 @@ function ui(s) {
     const box = $('chips'); if (docked !== s.sec) { docked = s.sec; box.innerHTML = S.systems.map(g => `<button type="button" data-h="${g.hash}" style="--c:${g.sun}"><i></i>${esc(g.name)}</button>`).join(''); }
     [...box.children].forEach((b, i) => b.setAttribute('aria-current', i === s.sys)); const b = box.children[s.sys]; requestAnimationFrame(() => box.scrollTo({ left: b.offsetLeft - box.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' }));
   }
-  const c = $('card'); c.hidden = !it; if (it) { c.innerHTML = card(s, y, it); c.scrollTop = 0; }
+  const c = $('card'); c.hidden = !it; c.innerHTML = it ? card(s, y, it) : ''; if (it) { c.scrollTop = 0; playClip(c, it); }
+}
+const shot = it => it.img ? `<img src="${it.img}" alt="${esc(it.name)} screenshot">` : '';
+// The gameplay clip in a game's preview. If it can't load, the screenshot takes its place; if it isn't allowed to start by itself, it gets a play button.
+function playClip(c, it) {
+  const v = c.querySelector('video'); if (!v) return;
+  v.muted = true; v.onerror = () => { v.outerHTML = shot(it); };
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { v.controls = true; return; }
+  v.play().catch(() => { v.controls = true; });
 }
 function card(s, y, it) {
   const i = y.items.indexOf(it), L = y.items.length; let pic = '', act = '', more = '';
-  if (s.sec === 'games') { if (it.img) pic = `<img src="${it.img}" alt="${esc(it.name)} screenshot">`; act = `<a href="${it.link}">Play</a>`; }
+  if (s.sec === 'games') { pic = it.clip ? `<video src="${it.clip}"${it.img ? ` poster="${it.img}"` : ''} aria-label="${esc(it.name)} gameplay" muted loop playsinline preload="auto"></video>` : shot(it); act = `<a href="${it.link}">Play</a>`; }
   if (s.sec === 'calculator') { if (it.img) pic = `<img class="lcd" src="${it.img}" alt="${esc(it.name)} on the calculator">`; act = `<a href="${it.link}">Get it on my calculator</a>`;
     more = `<p class="fine">${esc(it.keys)}</p><p class="fine">Made by ${esc(it.by)}.${it.jb ? ' Needs the arTIfiCE jailbreak on OS 5.5 or newer.' : ''}</p>`; }
   if (s.sec === 'formulas') { pic = `<div class="eq">${esc(it.eq)}</div>`; more = '<p class="fine">Sending this one to a TI-84 Evo is coming soon.</p>'; }
