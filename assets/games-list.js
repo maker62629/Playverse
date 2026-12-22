@@ -8,6 +8,8 @@
 //    Strategy, Idle & Tycoon, Arcade, or a new name for a new chip)
 //  "genre" = the small label on the tile
 //  "image" = path to a picture, e.g. "games/my-game/cover.png"
+//  "clip" = a short silent gameplay video that plays in the planet's preview, e.g.
+//    "games/my-game/clip.mp4" (480x300 mp4, about 6 seconds). Optional: without one the picture shows.
 //  Used by the space home page (each game is a planet) and by games.html.
 //  Optional: give the planet its own look in assets/space/looks.js. Without one it gets an automatic look.
 // =====================================================
@@ -18,6 +20,7 @@ window.GAMES = [
     category: "Racing",
     genre: "Racing",
     image: "games/nitro-quarry/cover.jpg",
+    clip: "games/nitro-quarry/clip.mp4",
     description: "Stunt bike trials: 200 tracks across 10 zones. Flip, dodge saws and lasers, beat 3-star times."
   },
   {
@@ -26,6 +29,7 @@ window.GAMES = [
     category: "Racing",
     genre: "Racing",
     image: "games/powder-dash/cover.jpg",
+    clip: "games/powder-dash/clip.mp4",
     description: "3D downhill ski and snowboard racer. Four slopes, gates and jumps, race the bots."
   },
   {
@@ -34,6 +38,7 @@ window.GAMES = [
     category: "Action",
     genre: "Shooter",
     image: "games/crackshot/cover.jpg",
+    clip: "games/crackshot/clip.mp4",
     description: "First-person egg arena shooter. Five 3D maps, a full gun and egg outfit locker, and free for all, team or gun ladder matches against bots."
   },
   {
@@ -42,6 +47,7 @@ window.GAMES = [
     category: "Idle & Tycoon",
     genre: "Idle",
     image: "games/tiny-fishing/cover.jpg",
+    clip: "games/tiny-fishing/clip.mp4",
     description: "Cast deep, reel in fish on the way up, and upgrade your line, hooks and earnings."
   },
   {
@@ -50,6 +56,7 @@ window.GAMES = [
     category: "Racing",
     genre: "Racing",
     image: "games/garage-kings/cover.jpg",
+    clip: "games/garage-kings/clip.mp4",
     description: "Start with a tired old car, fix customers' rides, bolt on upgrades and race up to X class."
   },
   {
@@ -58,6 +65,7 @@ window.GAMES = [
     category: "Adventure",
     genre: "Sandbox",
     image: "games/blockhaven/cover.jpg",
+    clip: "games/blockhaven/clip.mp4",
     description: "Dig down, build up and survive the night in an endless block world."
   },
   {
@@ -66,6 +74,7 @@ window.GAMES = [
     category: "Idle & Tycoon",
     genre: "Idle",
     image: "games/deep-earth-bunker/cover.jpg",
+    clip: "games/deep-earth-bunker/clip.mp4",
     description: "A lone maintenance worker digs down to the centre of the planet and beyond."
   },
   {
@@ -74,6 +83,7 @@ window.GAMES = [
     category: "Idle & Tycoon",
     genre: "Clicker",
     image: "games/donut-clicker/cover.jpg",
+    clip: "games/donut-clicker/clip.mp4",
     description: "Click donuts, buy upgrades, hire chefs, and build a donut empire."
   },
   {
@@ -82,6 +92,7 @@ window.GAMES = [
     category: "Racing",
     genre: "Racing",
     image: "games/f1-2027/cover.jpg",
+    clip: "games/f1-2027/clip.mp4",
     description: "Low-poly 3D Formula racing. 24 circuits on the 2027 calendar, ten liveries, and a ghost car to chase your best lap."
   },
   {
@@ -90,6 +101,7 @@ window.GAMES = [
     category: "Idle & Tycoon",
     genre: "Simulator",
     image: "games/trade-theory/cover.jpg",
+    clip: "games/trade-theory/clip.mp4",
     description: "Stock market trading game with live charts, indicators and rival AI traders. All companies are fictional."
   },
   {
@@ -98,6 +110,7 @@ window.GAMES = [
     category: "Arcade",
     genre: "Casino",
     image: "games/jackpot-arcade/cover.jpg",
+    clip: "games/jackpot-arcade/clip.mp4",
     description: "Play-money casino arcade: Crash, Mines, Plinko, Blackjack, Tower, Chicken and more. No real money."
   },
   {
@@ -106,6 +119,7 @@ window.GAMES = [
     category: "Action",
     genre: "Stealth",
     image: "games/ghost-protocol/cover.jpg",
+    clip: "games/ghost-protocol/clip.mp4",
     description: "Top-down heist game. Sneak past guards and cameras, use gadgets, crack vaults across 15 jobs."
   },
   {
@@ -114,6 +128,7 @@ window.GAMES = [
     category: "Strategy",
     genre: "Strategy",
     image: "games/circuit-siege/cover.jpg",
+    clip: "games/circuit-siege/clip.mp4",
     description: "Tower defense on a circuit board. Build turrets beside the trace and stop viruses reaching your CPU core."
   },
   {
@@ -122,6 +137,7 @@ window.GAMES = [
     category: "Action",
     genre: "Action",
     image: "games/overclocked/cover.jpg",
+    clip: "games/overclocked/clip.mp4",
     description: "Survive waves of rogue code as a little robot. Weapons fire on their own; grab shards and level up."
   },
   {
@@ -130,6 +146,7 @@ window.GAMES = [
     category: "Idle & Tycoon",
     genre: "Simulator",
     image: "games/contraband-empire/cover.jpg",
+    clip: "games/contraband-empire/clip.mp4",
     description: "Trading tycoon: buy low, sell high across six districts and grow from a backpack to an empire. All goods are fictional."
   },
   {
@@ -138,6 +155,7 @@ window.GAMES = [
     category: "Strategy",
     genre: "Card",
     image: "games/cipher-deck/cover.jpg",
+    clip: "games/cipher-deck/clip.mp4",
     description: "Roguelike deckbuilder. Hack your way up a branching map, play cards, collect implants and beat the bosses."
   },
   {
@@ -146,6 +164,7 @@ window.GAMES = [
     category: "Arcade",
     genre: "Rhythm",
     image: "games/pulse-runner/cover.jpg",
+    clip: "games/pulse-runner/clip.mp4",
     description: "Neon rhythm game. Hit D F J K as notes cross the line across synthwave tracks and four difficulties."
   },
   {
@@ -154,6 +173,7 @@ window.GAMES = [
     category: "Action",
     genre: "Platformer",
     image: "games/flipside-courier/cover.jpg",
+    clip: "games/flipside-courier/clip.mp4",
     description: "Gravity-flipping platformer. Carry the package to the exit, collect hidden chips, and build your own levels."
   },
   {
@@ -162,6 +182,7 @@ window.GAMES = [
     category: "Adventure",
     genre: "3D",
     image: "games/skyline-drone/cover.jpg",
+    clip: "games/skyline-drone/clip.mp4",
     description: "Fly a delivery drone through a 3D neon city. Take jobs, race through rings, and upgrade your drone."
   },
   {
@@ -170,6 +191,7 @@ window.GAMES = [
     category: "Strategy",
     genre: "Strategy",
     image: "games/scrapforge-arena/cover.jpg",
+    clip: "games/scrapforge-arena/clip.mp4",
     description: "Build a battle bot from scrap, then watch it fight in the arena. League, garage, shop and 2-player duels."
   },
   {
@@ -178,6 +200,7 @@ window.GAMES = [
     category: "Arcade",
     genre: "Arcade",
     image: "games/vault-pinball/cover.jpg",
+    clip: "games/vault-pinball/clip.mp4",
     description: "Neon pinball with three tables, missions, multiball locks and high scores."
   },
   {
@@ -186,6 +209,7 @@ window.GAMES = [
     category: "Strategy",
     genre: "Strategy",
     image: "games/firewall-tactics/cover.jpg",
+    clip: "games/firewall-tactics/clip.mp4",
     description: "Turn-based squad tactics. Lead your squad through story missions on a grid, one move at a time."
   },
   {
@@ -194,6 +218,7 @@ window.GAMES = [
     category: "Arcade",
     genre: "Sports",
     image: "games/neon-putt/cover.jpg",
+    clip: "games/neon-putt/clip.mp4",
     description: "3D mini golf on rooftop courses. Drag to putt, play the daily hole and unlock balls in the locker."
   },
   {
@@ -202,6 +227,7 @@ window.GAMES = [
     category: "Idle & Tycoon",
     genre: "Idle Tycoon",
     image: "games/orbital-fortune/cover.jpg",
+    clip: "games/orbital-fortune/clip.mp4",
     description: "Space idle tycoon. Buy generators, collect pets and rebirth through three prestige layers."
   },
   {
@@ -210,6 +236,7 @@ window.GAMES = [
     category: "Action",
     genre: "Zombie Shooter",
     image: "games/rotfall-wasteland-survival/cover.jpg",
+    clip: "games/rotfall-wasteland-survival/clip.mp4",
     description: "First-person zombie wave survival. 20 waves or endless, three zones, ten weapons, bosses and workshop upgrades."
   },
   {
@@ -218,6 +245,7 @@ window.GAMES = [
     category: "Arcade",
     genre: "Snake Arena",
     image: "games/wiggle-wilds/cover.jpg",
+    clip: "games/wiggle-wilds/clip.mp4",
     description: "Slither, snack, survive. Grow your snake on fruit, boost past rivals and top the leaderboard."
   }
 ];
