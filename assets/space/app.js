@@ -1,25 +1,29 @@
 {
 const $ = i => document.getElementById(i), T = THREE;
-const LIVE = 'https://maker62629.github.io/coderX/';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 /* ---------- The map: sections > systems > planets ---------- */
-const group = (items, order) => order.map(name => ({ name, sun: SUNS[name], items: items.filter(i => i.group === name) }));
+// Categories in "order" come first; any new category gets its own star after them.
+const group = (items, order) => [...new Set([...order, ...items.map(i => i.group)])].map((name, i) => ({ name, sun: SUNS[name] || ['#ffb84a', '#7ab8ff', '#ff7a9a', '#8fe0a0'][i % 4], items: items.filter(i => i.group === name) })).filter(y => y.items.length);
+// A game with no entry in looks.js still gets a planet, picked from its name.
+const autoLook = id => { const h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), hue = h % 360, c = (d, s, l) => '#' + new THREE.Color().setHSL((hue + d) % 360 / 360, s, l).getHexString();
+  return { k: [0, 1, 2, 3, 4, 5, 6, 15, 16][h % 9], c: [c(0, .6, .38), c(35, .65, .58), c(170, .8, .68)], atm: c(10, .8, .68) }; };
+const lookOf = id => LOOKS[id] || (LOOKS[id] = autoLook(id));
 const SECTIONS = {
   galaxy: { name: 'coderX', neb: ['#16306a', '#5a2348'], systems: [] },
   hub: { name: 'Choose your section', neb: ['#1b4f7a', '#7a2f4f'], parent: 'galaxy', systems: [{ name: '', items: [
-    { id: 'games', name: 'Games', tag: '26 planets', look: 'sec-games', to: 'games' },
-    { id: 'calculator', name: 'Calculator Games', tag: '40 planets', look: 'sec-calculator', to: 'calculator' },
-    { id: 'formulas', name: 'Evo Formulas', tag: '5 planets', look: 'sec-formulas', to: 'formulas' },
+    { id: 'games', name: 'Games', tag: GAMES_.length + ' planets', look: 'sec-games', to: 'games' },
+    { id: 'calculator', name: 'Calculator Games', tag: CALC.length + ' planets', look: 'sec-calculator', to: 'calculator' },
+    { id: 'formulas', name: 'Evo Formulas', tag: FORMULA_.length + ' planets, coming soon', look: 'sec-formulas', to: 'formulas' },
     { id: 'classified', name: 'Classified', tag: 'Locked', hole: true, text: 'A new section is being set up. Details redacted.' },
-    { id: 'request', name: 'Request a game', tag: '', look: 'sec-request', href: LIVE + 'games.html' }
+    { id: 'request', name: 'Request a game', tag: '', look: 'sec-request', href: 'games.html#request' }
   ] }] },
-  games: { name: 'Games', pre: 'game-', neb: ['#174a8a', '#8a3a3a'], parent: 'hub', systems: group(GAMES, ['Racing', 'Action', 'Arcade', 'Idle & Tycoon', 'Strategy', 'Adventure']) },
+  games: { name: 'Games', pre: 'game-', neb: ['#174a8a', '#8a3a3a'], parent: 'hub', systems: group(GAMES_, ['Racing', 'Action', 'Arcade', 'Idle & Tycoon', 'Strategy', 'Adventure']) },
   calculator: { name: 'Calculator Games', pre: 'calc-', neb: ['#125a44', '#3a6a1c'], parent: 'hub', pix: true, systems: group(CALC, ['Arcade', 'Puzzles', 'Board games', 'Cards and luck', 'Words and numbers', 'Action and sims']) },
-  formulas: { name: 'Evo Formulas', pre: 'formula-', neb: ['#2a3490', '#7a5a1c'], parent: 'hub', systems: group(FORMULAS, ['Evo Formulas']) }
+  formulas: { name: 'Evo Formulas', pre: 'formula-', neb: ['#2a3490', '#7a5a1c'], parent: 'hub', systems: group(FORMULA_, ['Evo Formulas']) }
 };
 const ROUTES = { '': { sec: 'galaxy', sys: 0 }, hub: { sec: 'hub', sys: 0 }, classified: { sec: 'hub', sys: 0, item: 'classified' } };
 for (const sec of ['games', 'calculator', 'formulas']) {
@@ -70,7 +74,7 @@ function makePlanet(it, light, pixels) {
     const m = new T.Mesh(QUAD, mat(FLAT_VS, HOLE_FS, { t: time }, { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor }));
     m.scale.setScalar(4.6); root.add(m); P.size = .8; return P;
   }
-  const L = Object.assign({}, LOOKS[it.look]), pix = L.pix || (pixels ? 20 : 0); P.L = L; P.size = L.size || 1;
+  const L = Object.assign({}, lookOf(it.look)), pix = L.pix || (pixels ? 20 : 0); P.L = L; P.size = L.size || 1;
   if (L.s === undefined) L.s = [...it.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 97, 7) / 24;
   if (L.k === 12 && !(L.s >= 5)) L.s = 1;
   if (L.extra === 'satellite') { // a little radio satellite
@@ -162,7 +166,7 @@ function build(sec) {
     }
     y.items.forEach(it => { const P = makePlanet(it, light, S.pix); sg.add(P.root); P.sys = i;
       const w = document.createElement('div'); w.className = 'w' + (sec === 'hub' && it.id !== 'request' ? ' big' : ''); const b = document.createElement(it.href ? 'a' : 'button');
-      if (it.href) { b.href = it.href; b.target = '_blank'; b.rel = 'noopener'; } else { b.type = 'button'; b.onclick = () => nav(it.to || it.hash); }
+      if (it.href) { b.href = it.href; } else { b.type = 'button'; b.onclick = () => nav(it.to || it.hash); }
       b.innerHTML = `<strong>${esc(it.name)}</strong>` + (sec === 'hub' && it.tag ? `<small>${esc(it.tag)}</small>` : ''); w.append(b); P.el = w; P.btn = b; Y.planets.push(P); });
   });
   return B;
@@ -251,7 +255,7 @@ function ui(s) {
   document.body.dataset.level = s.sec === 'galaxy' ? 'galaxy' : it ? 'planet' : 'system';
   $('labels').classList.toggle('off', !!it);
   $('where').querySelector('b').textContent = it ? (s.sec === 'hub' ? 'Classified' : y.name) : S.name;
-  $('where').querySelector('span').textContent = s.sec === 'hub' ? '' : it ? (S.name === y.name ? '' : S.name) : s.sec === 'formulas' ? '5 planets' : y ? `${y.name}, ${n} planets` : '';
+  $('where').querySelector('span').textContent = s.sec === 'hub' ? '' : it ? (S.name === y.name ? '' : S.name) : s.sec === 'formulas' ? n + ' planets, coming soon' : y ? `${y.name}, ${n} planets` : '';
   $('back').querySelector('span').textContent = it ? (s.sec === 'hub' ? 'Sections' : y.name) : s.sec === 'hub' ? 'Galaxy' : 'Sections';
   $('back').onclick = () => nav(it ? (s.sec === 'hub' ? 'hub' : y.hash) : S.parent === 'galaxy' ? '' : S.parent);
   const many = S.systems.length > 1; $('dock').classList.toggle('on', many);
@@ -263,10 +267,10 @@ function ui(s) {
 }
 function card(s, y, it) {
   const i = y.items.indexOf(it), L = y.items.length; let pic = '', act = '', more = '';
-  if (s.sec === 'games') { pic = `<img src="${it.img}" alt="${esc(it.name)} screenshot">`; act = `<a href="${LIVE}games/${it.id}/" target="_blank" rel="noopener">Play</a>`; }
-  if (s.sec === 'calculator') { if (it.img) pic = `<img class="lcd" src="${it.img}" alt="${esc(it.name)} on the calculator">`; act = `<a href="${LIVE}calc-game.html?g=${it.id}" target="_blank" rel="noopener">Get it on my calculator</a>`;
+  if (s.sec === 'games') { pic = `<img src="${it.img}" alt="${esc(it.name)} screenshot">`; act = `<a href="${it.link}">Play</a>`; }
+  if (s.sec === 'calculator') { if (it.img) pic = `<img class="lcd" src="${it.img}" alt="${esc(it.name)} on the calculator">`; act = `<a href="${it.link}">Get it on my calculator</a>`;
     more = `<p class="fine">${esc(it.keys)}</p><p class="fine">Made by ${esc(it.by)}.${it.jb ? ' Needs the arTIfiCE jailbreak on OS 5.5 or newer.' : ''}</p>`; }
-  if (s.sec === 'formulas') { pic = `<div class="eq">${esc(it.eq)}</div>`; act = `<a href="${LIVE}evo-formulas.html" target="_blank" rel="noopener">Open formulas page</a>`; more = '<p class="fine">This section is still locked in the Market on the live site.</p>'; }
+  if (s.sec === 'formulas') { pic = `<div class="eq">${esc(it.eq)}</div>`; more = '<p class="fine">Sending this one to a TI-84 Evo is coming soon.</p>'; }
   const step = L > 1 && s.sec !== 'hub' ? `<button type="button" data-h="${y.items[(i + L - 1) % L].hash}" aria-label="Previous planet">${ARROW.l}</button>${act}<button type="button" data-h="${y.items[(i + 1) % L].hash}" aria-label="Next planet">${ARROW.r}</button>` : act;
   return `${pic}<div class="body"><h2>${esc(it.name)}</h2><div class="tag">${esc(it.tag)}</div><p>${esc(it.text)}</p>${more}${step ? `<div class="acts">${step}</div>` : ''}</div>`;
 }
@@ -278,7 +282,7 @@ const LISTS = ['games', 'calculator', 'formulas'];
 function fill() {
   const q = $('q').value.trim().toLowerCase(); let h = '';
   for (const k of LISTS) { const S = SECTIONS[k]; let part = '';
-    for (const y of S.systems) { const l = y.items.filter(i => (i.name + ' ' + i.group + ' ' + i.tag + ' ' + i.text).toLowerCase().includes(q)); if (l.length) part += (S.systems.length > 1 ? `<h3 style="--c:${y.sun}"><i></i>${esc(y.name)}</h3>` : '') + '<ul>' + l.map(i => { const c = LOOKS[i.id].c; return `<li><button type="button" data-h="${i.hash}">${i.img ? `<img class="pic" loading="lazy" src="${i.img}" alt="">` : `<span class="pic" style="--a:${c[0]};--b:${c[1]}"></span>`}<span><b>${esc(i.name)}</b><small>${esc(i.tag)}</small></span></button></li>`; }).join('') + '</ul>'; }
+    for (const y of S.systems) { const l = y.items.filter(i => (i.name + ' ' + i.group + ' ' + i.tag + ' ' + i.text).toLowerCase().includes(q)); if (l.length) part += (S.systems.length > 1 ? `<h3 style="--c:${y.sun}"><i></i>${esc(y.name)}</h3>` : '') + '<ul>' + l.map(i => { const c = lookOf(i.id).c; return `<li><button type="button" data-h="${i.hash}">${i.img ? `<img class="pic" loading="lazy" src="${i.img}" alt="">` : `<span class="pic" style="--a:${c[0]};--b:${c[1]}"></span>`}<span><b>${esc(i.name)}</b><small>${esc(i.tag)}</small></span></button></li>`; }).join('') + '</ul>'; }
     if (part) h += `<h2>${esc(S.name)}</h2>` + part; }
   $('list').innerHTML = h || '<p id="none">No planet matches that. Try a shorter word.</p>'; $('list').scrollTop = 0;
 }
@@ -334,7 +338,7 @@ const syncCentres = () => { const B = built[shown]; if (B) for (const Y of B.sys
 
 addEventListener('hashchange', route); addEventListener('popstate', () => { if (!location.hash && at.sec !== 'galaxy') route(); });
 if (gl) {
-  gl.setClearColor('#05060d'); buildGalaxy(); size(); show('galaxy'); addEventListener('resize', size);
+  gl.setClearColor('#05060d'); buildGalaxy(); size(); show('galaxy'); addEventListener('resize', size); $('sky').addEventListener('webglcontextrestored', () => setTimeout(size));
   const first = ROUTES[location.hash.slice(1)]; if (first && first.sec !== 'galaxy') { at = first; ui(first); show(first.sec); fixCentres(); view = aim(first); } else ui(at);
   let last = 0, sum = 0, cnt = 0; const loop = ts => { requestAnimationFrame(loop); const raw = (ts - last) / 1000, dt = Math.min(raw || .016, .05); last = ts; fixDone(); syncCentres(); frame(dt);
     // Slow phone? Draw fewer pixels instead of dropping frames.
