@@ -36,8 +36,7 @@ header>*{pointer-events:auto}
 
 #hero{position:fixed;inset:auto 0 0;padding:0 20px max(7vh,28px);text-align:center;transition:opacity .45s,translate .45s;z-index:2;pointer-events:none}
 body:not([data-level=galaxy]) #hero{opacity:0;visibility:hidden;translate:0 30px;transition:opacity .35s,translate .35s,visibility 0s .35s}
-#hero h1{margin:0;font-weight:700;font-size:clamp(46px,13vmin,112px);line-height:1;letter-spacing:-.035em;text-shadow:0 0 40px #05060d}
-#hero p{margin:14px auto 24px;max-width:23em;font-size:17px;color:#d5daea;text-shadow:0 0 10px #05060d,0 0 20px #05060d;text-wrap:balance}
+#hero h1{margin:0 0 28px;font-weight:700;font-size:clamp(46px,13vmin,112px);line-height:1;letter-spacing:-.035em;text-shadow:0 0 40px #05060d}
 #enter{pointer-events:auto;height:58px;padding:0 52px;border-radius:29px;background:var(--sun);color:#0a0d1a;font:700 18px Figtree,sans-serif;box-shadow:0 0 44px #ffe9b85c;transition:scale .2s}
 #enter:hover{scale:1.05}
 
