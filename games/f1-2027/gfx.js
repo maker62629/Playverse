@@ -250,7 +250,22 @@ const TODS = {
   dusk:   { el: 7, az: 262, top: [0.035, 0.07, 0.22], hor: [0.95, 0.42, 0.20], sun: [1.0, 0.52, 0.27], I: 3.4, amb: 1.7, cover: 0.34, fog: [0.42, 0.26, 0.26], fogD: 0.00026, exp: 1.3, lights: 0.75 },
   night:  { el: 62, az: 100, top: [0.0025, 0.0045, 0.013], hor: [0.030, 0.032, 0.055], sun: [0.92, 0.96, 1.0], I: 3.7, amb: 0.42, cover: 0.24, fog: [0.022, 0.024, 0.038], fogD: 0.00030, exp: 1.2, lights: 1, night: true }
 };
+TODS.morning = { el: 17, az: 88, top: [0.07, 0.19, 0.48], hor: [0.86, 0.72, 0.62], sun: [1.0, 0.84, 0.66], I: 4.6, amb: 1.4, cover: 0.38, fog: [0.66, 0.62, 0.60], fogD: 0.00040, exp: 1.08 };
 let TOD = TODS.day;
+// weather: grip, how wet the track is, and how it changes the light
+const WXDEF = {
+  clear:  { grip: 1, wet: 0 },
+  cloudy: { grip: 1, wet: 0, cover: 0.80, sun: 0.55, amb: 1.25, grey: 0.35, dark: 0.92, skyK: 0.80, fogD: 1.6, haze: 0.0 },
+  fog:    { grip: 1, wet: 0, cover: 0.80, sun: 0.30, amb: 1.45, grey: 0.75, dark: 0.95, skyK: 0.45, fogAdd: 0.0062, haze: 1.0, hazeK: 1.1, fog: 1 },
+  rain:   { grip: 0.84, wet: 0.8, cover: 1.02, sun: 0.20, amb: 1.40, grey: 0.80, dark: 0.66, skyK: 0.42, fogAdd: 0.0011, haze: 0.9, hazeK: 4.0 },
+  storm:  { grip: 0.72, wet: 1, cover: 1.12, sun: 0.10, amb: 1.25, grey: 0.85, dark: 0.42, skyK: 0.24, fogAdd: 0.0024, haze: 1.0, hazeK: 3.0, storm: 1 }
+};
+let WX = WXDEF.clear; const uWet = { value: 0 };
+function mixWeather(t, w) {
+  const o = Object.assign({ skyK: 1, haze: 0, hazeK: 4 }, t); if (w.sun === undefined) return o; const g = (c, k, d) => { const l = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15; return c.map((v, i) => lerp(v, l * [0.97, 1.0, 1.05][i], k) * d); };
+  const d = t.night ? Math.max(0.8, w.dark) : w.dark; o.cover = Math.max(t.cover, w.cover); o.I = t.I * (t.night ? 0.72 + 0.28 * w.sun : w.sun); o.amb = t.amb * w.amb; o.hor = g(t.hor, w.grey, d); o.top = g(t.top, w.grey, d).map((v, i) => lerp(v, o.hor[i], t.night ? 0.2 : 0.45)); o.sun = g(t.sun, w.grey * 0.7, 1); o.skyK = w.skyK; o.haze = w.haze; o.hazeK = w.hazeK || 4;
+  o.fog = t.night ? g(t.fog, 0.4, w.fogAdd ? 2.6 : 1.2) : o.hor.map(v => v * 0.92); o.fogD = t.fogD * (w.fogD || 1) + (w.fogAdd || 0) * (t.night ? 0.7 : 1); if (w.dark < 0.8 && !t.night) o.exp = t.exp * 1.22; return o;
+}
 const skyCube = { rt: null, env: null };
 const VOL = (function () {   // 48^3 tiling noise: R soft billows, G cauliflower detail
   let t = null;
@@ -325,15 +340,16 @@ void main(){
   gl_FragColor = vec4(max(col, 0.0), 1.0);
 }`;
 const skyBox = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({
-  uniforms: { uC: { value: null }, uSun: { value: SUN }, uSunC: { value: new THREE.Vector3() }, uNight: { value: 0 }, uT }, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
+  uniforms: { uC: { value: null }, uSun: { value: SUN }, uSunC: { value: new THREE.Vector3() }, uNight: { value: 0 }, uFogC: { value: new THREE.Vector3() }, uHaze: { value: new THREE.Vector2(0, 4) }, uT }, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
   vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); }',
-  fragmentShader: `uniform samplerCube uC; uniform vec3 uSun, uSunC; uniform float uNight, uT; varying vec3 vD;
+  fragmentShader: `uniform samplerCube uC; uniform vec3 uSun, uSunC, uFogC; uniform vec2 uHaze; uniform float uNight, uT; varying vec3 vD;
     float h(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
     void main(){ vec3 d = normalize(vD); vec4 c = textureCube(uC, vec3(-d.x, d.yz)); vec3 o = c.rgb;
       float s = dot(d, uSun);
       if (uNight < 0.5) o += uSunC * smoothstep(0.99985, 0.99993, s) * 30.0 * smoothstep(2.2, 0.8, dot(c.rgb, vec3(0.33)));
-      else if (d.y > 0.0) { vec3 g = floor(d * 210.0); float r = h(g); vec3 f = fract(d * 210.0) - 0.5; o += step(0.9965, r) * smoothstep(0.32, 0.0, length(f)) * (0.35 + 0.65 * fract(r * 913.0)) * (0.75 + 0.25 * sin(uT * 3.0 + r * 9000.0)) * smoothstep(0.03, 0.3, d.y) * vec3(0.8, 0.88, 1.0);
+      else if (d.y > 0.0 && uHaze.x < 0.5) { vec3 g = floor(d * 210.0); float r = h(g); vec3 f = fract(d * 210.0) - 0.5; o += step(0.9965, r) * smoothstep(0.32, 0.0, length(f)) * (0.35 + 0.65 * fract(r * 913.0)) * (0.75 + 0.25 * sin(uT * 3.0 + r * 9000.0)) * smoothstep(0.03, 0.3, d.y) * vec3(0.8, 0.88, 1.0);
         vec3 mo = normalize(vec3(-0.45, 0.42, -0.6)); float m = dot(d, mo); o += vec3(1.0, 0.96, 0.86) * smoothstep(0.99982, 0.99988, m) * 1.6 + vec3(0.10, 0.12, 0.16) * pow(max(m, 0.0), 420.0); }
+      o = mix(o, uFogC, uHaze.x * exp(-max(d.y, 0.0) * uHaze.y));
       gl_FragColor = vec4(o, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -343,15 +359,15 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 const skyGen = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: SKY_FS,
   uniforms: { uVol: { value: null }, uTop: { value: new THREE.Vector3() }, uHor: { value: new THREE.Vector3() }, uSun: { value: SUN }, uSunC: { value: new THREE.Vector3() }, uGround: { value: new THREE.Vector3() }, uCover: { value: 0.5 }, uNight: { value: 0 }, uSeed: { value: 0 } } }));
 function makeSky(todName, seed, ground) {
-  TOD = TODS[todName];
+  TOD = mixWeather(TODS[todName], WX); uWet.value = WX.wet;
   const e = TOD.el * Math.PI / 180, a = TOD.az * Math.PI / 180; SUN.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a));
-  const u = skyGen.material.uniforms; u.uVol.value = VOL(); u.uTop.value.fromArray(TOD.top); u.uHor.value.fromArray(TOD.hor); u.uSunC.value.fromArray(TOD.sun); u.uCover.value = TOD.cover; u.uNight.value = TOD.night ? 1 : 0; u.uSeed.value = seed;
+  const u = skyGen.material.uniforms; u.uVol.value = VOL(); u.uTop.value.fromArray(TOD.top); u.uHor.value.fromArray(TOD.hor); u.uSunC.value.fromArray(TOD.sun).multiplyScalar(TOD.skyK); u.uCover.value = TOD.cover; u.uNight.value = TOD.night ? 1 : 0; u.uSeed.value = seed;
   const gl = TOD.night ? 0.05 : 0.3 + 0.35 * Math.sin(e); u.uGround.value.set(ground.r * gl, ground.g * gl, ground.b * gl);
   if (skyCube.rt) skyCube.rt.dispose(); if (skyCube.env) skyCube.env.dispose();
   skyCube.rt = new THREE.WebGLCubeRenderTarget(Q.sky, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const s = new THREE.Scene(); s.add(skyGen); const cc = new THREE.CubeCamera(0.1, 50, skyCube.rt); cc.update(renderer, s);
   skyCube.env = pmrem.fromCubemap(skyCube.rt.texture); scene.environment = skyCube.env.texture;
-  const k = skyBox.material.uniforms; k.uC.value = skyCube.rt.texture; k.uSunC.value.fromArray(TOD.sun); k.uNight.value = TOD.night ? 1 : 0;
+  const k = skyBox.material.uniforms; k.uC.value = skyCube.rt.texture; k.uSunC.value.fromArray(TOD.sun).multiplyScalar(TOD.cover > 0.7 ? 0 : 1); k.uFogC.value.fromArray(TOD.fog); k.uHaze.value.set(TOD.haze, TOD.hazeK); k.uNight.value = TOD.night ? 1 : 0;
   sun.color.setRGB(...TOD.sun); sun.intensity = TOD.I;
   hemi.color.setRGB(TOD.hor[0] * 0.5 + TOD.top[0], TOD.hor[1] * 0.5 + TOD.top[1], TOD.hor[2] * 0.5 + TOD.top[2]); hemi.groundColor.copy(ground).multiplyScalar(0.35); hemi.intensity = TOD.night ? 2.2 : TOD.amb;
   if (TOD.night) { hemi.color.setRGB(0.42, 0.44, 0.50); hemi.groundColor.setRGB(0.20, 0.19, 0.18); }
@@ -404,6 +420,15 @@ const Post = (function () {
       draw(fin, null); renderer.autoClear = true; renderer.shadowMap.autoUpdate = sh;
     }
   };
+})();
+// falling rain: streaks in a box that follows the camera, slanting with the car's speed
+const Rain = (function () {
+  const n = 5200, P = new Float32Array(n * 6), A = new Float32Array(n * 2), r = rng(77); for (let i = 0; i < n; i++) { const a = r(), b = r(), c = r(); P.set([a, b, c, a, b, c], i * 6); A[i * 2] = 0; A[i * 2 + 1] = 1; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aE', new THREE.BufferAttribute(A, 1));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uCam, uOf: { value: new THREE.Vector3() }, uV: { value: new THREE.Vector3() }, uC: { value: new THREE.Vector4() }, uNr: { value: 1 } }, vertexShader: `attribute float aE; uniform vec3 uCam, uOf, uV; uniform float uNr; varying float vA; void main(){ vec3 B = vec3(26.0, 14.0, 26.0); vec3 p = mod(position * B + uOf - uCam, B) - B * 0.5; float d = length(p); vA = smoothstep(uNr, uNr + 1.2, d) * smoothstep(13.0, 6.0, d) * (1.0 - aE * 0.8); p += uV * 0.020 * aE; gl_Position = projectionMatrix * viewMatrix * vec4(p + uCam, 1.0); }`,
+    fragmentShader: 'uniform vec4 uC; varying float vA; void main(){ gl_FragColor = vec4(uC.rgb, uC.a * vA);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+  const o = new THREE.LineSegments(g, m); o.frustumCulled = false; o.renderOrder = 6; o.visible = false; scene.add(o); let lt = 0;
+  return { update() { o.visible = !!WX.wet; if (!o.visible) return; const t = uT.value, dt = clamp(t - lt, 0, 0.05), u = m.uniforms; lt = t; const mv = state === 'drive' || state === 'results' ? 1 : 0, f = -11; u.uOf.value.y += f * dt; u.uOf.value.x += 1.6 * dt; for (const [k, b] of [['x', 26], ['y', 14]]) u.uOf.value[k] = ((u.uOf.value[k] % b) + b) % b; u.uV.value.set(1.6 - car.vx * mv * 0.45, f, -car.vz * mv * 0.45); const l = TOD.night ? 0.34 : TOD.lights ? 0.6 : 0.8; u.uC.value.set(l, l * 1.03, l * 1.08, WX.storm ? 0.42 : 0.28); u.uNr.value = camMode === 1 && state === 'drive' ? 1.7 : 0.5; g.setDrawRange(0, Math.round(n * 2 * (WX.storm ? 1 : 0.5) * (Q === LEVELS.low ? 0.5 : 1) / 2) * 2); } };
 })();
 let prScale = 1;
 function resize() {

@@ -96,6 +96,24 @@ window.GAMES = [
     description: "Low-poly 3D Formula racing. 24 circuits on the 2027 calendar, ten liveries, and a ghost car to chase your best lap."
   },
   {
+    title: "F1 2026 Poly Edition",
+    folder: "f1-2026",
+    category: "Racing",
+    genre: "Racing",
+    image: "games/f1-2026/cover.jpg",
+    clip: "games/f1-2026/clip.mp4",
+    description: "Low-poly 3D Formula racing. Pick a team, set your laps and chase lap records on every track."
+  },
+  {
+    title: "Kanjo Cut Up",
+    folder: "kanjo-cut-up",
+    category: "Racing",
+    genre: "Racing",
+    image: "games/kanjo-cut-up/cover.jpg",
+    clip: "games/kanjo-cut-up/clip.mp4",
+    description: "Weave through dense Tokyo expressway traffic at night, earn cash for close passes, then buy, tune and paint your cars."
+  },
+  {
     title: "Trade Theory",
     folder: "trade-theory",
     category: "Idle & Tycoon",

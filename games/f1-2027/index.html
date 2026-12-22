@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>F1 2027 Poly Edition</title>
-<meta name="claude:search" content="A realistic 3D Formula racing time trial with the 24 circuits of the 2027 calendar. Pick a track and a livery, then chase your best lap against your ghost, with chase, cockpit and onboard cameras. Works with keyboard, touch or gamepad. Follow-up to F1 2026 Poly Edition.">
+<meta name="claude:search" content="A realistic 3D Formula racing time trial with the 24 circuits of the 2027 calendar. Start from the home screen, set up a race (track, laps, weather, time of day, graphics, livery), then chase your best lap against your ghost, with chase, cockpit and onboard cameras. Works with keyboard, touch or gamepad. Follow-up to F1 2026 Poly Edition.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,500;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:#fff;font:500 15px/1.35 Inter,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 canvas{display:block}body>canvas:not(#map){position:fixed;inset:0;width:100%!important;height:100%!important}
 button,select{font:inherit;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.v{display:none}body[data-state=drive] .hud,body[data-state=menu] #menu,body[data-state=loading] #load{display:flex}
+.v{display:none}body[data-state=drive] .hud,body[data-state=home] #home,body[data-state=pause] #pause,body[data-state=results] #results,body[data-state=loading] #load{display:flex}
 b,.n{font-variant-numeric:tabular-nums}
 /* loading */
 #load{position:fixed;inset:0;background:var(--ink);flex-direction:column;justify-content:flex-end;padding:8vh max(7vw,20px);overflow:hidden}
@@ -22,20 +22,34 @@ b,.n{font-variant-numeric:tabular-nums}
 h1{margin:0;font-style:italic;font-weight:900;line-height:.86;letter-spacing:-.045em}h1 span{display:block;font-size:.315em;letter-spacing:.015em;margin-top:.24em}
 #ltrack{font-weight:800;font-size:22px}#ltext{color:#aab2c0;margin:4px 0 14px}
 #lb{height:5px;background:#262b36}#lbar{height:100%;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .25s}
-/* menu */
-#menu{position:fixed;inset:0;flex-direction:column;justify-content:space-between;padding:max(22px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom));background:linear-gradient(90deg,rgba(8,10,15,.94),rgba(8,10,15,.74) 34%,transparent 58%),linear-gradient(0deg,rgba(8,10,15,.94),rgba(8,10,15,.55) 24%,transparent 40%)}
-#info{padding:0 var(--pad) 0 max(4vw,var(--pad));width:min(620px,100%)}
-#menu h1{font-size:clamp(40px,min(7vw,12vh),88px)}#menu h1 em{color:var(--red)}
-#tname{font-size:clamp(20px,2.4vw,30px);font-weight:900;margin:clamp(12px,3.4vh,34px) 0 0;line-height:1.1}#tgp{color:#c3cad6}
-dl{display:flex;gap:24px;margin:12px 0 14px}dt{color:#9aa3b3;font-size:13px}dd{margin:0;font-weight:800;font-size:18px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.big{border:0;background:var(--red);font-weight:900;font-size:19px;padding:0 34px;height:52px;border-radius:4px}.big:hover{background:#ff2a45}.big.alt{background:#fff;color:#0a0c11}
-#livs{margin-top:clamp(10px,2.4vh,22px)}#liv{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.lv{width:44px;height:44px;border-radius:50%;border:3px solid rgba(10,12,17,.8);box-shadow:0 0 0 2px transparent}.lv[aria-pressed=true]{box-shadow:0 0 0 3px #fff}#livn{font-weight:800}
-#bot{display:flex;flex-direction:column;gap:10px}
-#list{display:flex;gap:8px;overflow-x:auto;padding:4px max(4vw,var(--pad));touch-action:pan-x;scrollbar-width:thin;scrollbar-color:#556 transparent}
-.tk{flex:none;width:132px;border:0;background:rgba(24,29,40,.82);border-radius:6px;padding:8px 10px 10px;text-align:left}.tk:hover{background:rgba(48,56,74,.9)}.tk[aria-pressed=true]{background:#fff;color:#0a0c11}
-.tk svg{display:block;height:62px;width:100%}.tk path{fill:none;stroke:currentColor;stroke-width:4;stroke-linejoin:round}.tk circle{fill:var(--red)}.tk b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tk small{font-size:13px;opacity:.7;font-variant-numeric:tabular-nums}.tk small.has{opacity:1;font-weight:700}
-#opt{display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;padding:0 max(4vw,var(--pad));color:#c3cad6;font-size:14px}#opt button,#opt select{background:rgba(24,29,40,.85);border:0;border-radius:4px;height:38px;padding:0 12px;font-weight:700;color:#fff}#opt label{display:flex;gap:7px;align-items:center}#opt input{width:20px;height:20px;accent-color:var(--red)}#keys{margin-left:auto}
+/* menus */
+h2,h3,h4,p{margin:0}h2{font-style:italic;font-weight:900;font-size:30px;letter-spacing:-.02em;line-height:1.1}
+.big{border:0;background:var(--red);font-weight:900;font-size:19px;padding:0 34px;height:54px;border-radius:4px}.big:hover{background:#ff2a45}.big.alt{background:#fff;color:#0a0c11}.big.alt:hover{background:#dfe4ec}.big.ghost{background:rgba(38,45,60,.92)}.big.ghost:hover{background:#3a4459}
+#home{position:fixed;inset:0;flex-direction:column;justify-content:center;gap:clamp(20px,5vh,46px);padding:max(20px,env(safe-area-inset-top)) max(6vw,var(--pad)) max(20px,env(safe-area-inset-bottom));background:linear-gradient(90deg,rgba(8,10,15,.93),rgba(8,10,15,.66) 34%,transparent 60%)}
+#home h1{font-size:clamp(62px,min(12vw,24vh),168px)}#home h1 em{color:var(--red)}
+#home nav{display:flex;flex-direction:column;gap:10px;width:min(330px,100%)}#home nav .big{text-align:left}#home #play{height:76px;font-size:32px;font-style:italic}#count{color:#c3cad6}
+#setup{position:fixed;inset:0;display:none;grid-template:auto minmax(0,1fr) auto/minmax(0,1.12fr) minmax(0,1fr)}body[data-state=setup] #setup{display:grid}
+#setup header{grid-column:1/3;display:flex;align-items:center;gap:18px;background:var(--ink);padding:max(12px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) 12px max(24px,env(safe-area-inset-left));position:relative;z-index:2}
+.back{border:0;background:#262d3c;border-radius:4px;height:44px;padding:0 18px 0 34px;font-weight:800;position:relative}.back::before{content:"";position:absolute;left:16px;top:17px;width:8px;height:8px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(45deg)}.back:hover{background:#3a4459}
+#tracks{background:var(--ink);overflow-y:auto;touch-action:pan-y;padding:4px 12px 16px max(24px,env(safe-area-inset-left));scrollbar-width:thin;scrollbar-color:#556 transparent}
+#list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;min-height:100%;grid-auto-rows:minmax(104px,1fr)}
+.tk{display:flex;flex-direction:column;border:0;background:#181d28;border-radius:6px;padding:9px 8px;text-align:left;font-size:14px}.tk:hover{background:#2a3245}.tk[aria-pressed=true]{background:#fff;color:#0a0c11}
+.tk svg{flex:1 1 0;height:0;min-height:34px;width:100%;margin-bottom:6px}.tk path{fill:none;stroke:currentColor;stroke-width:4;stroke-linejoin:round}.tk circle{fill:var(--red)}.tk b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tk small{font-size:13px;opacity:.68;font-variant-numeric:tabular-nums;white-space:nowrap}.tk small.has{opacity:1;font-weight:700}
+#opts{overflow:hidden auto;touch-action:pan-y;position:relative;scrollbar-width:thin;scrollbar-color:#556 transparent}
+#carwin{height:clamp(110px,25vh,250px);margin:4px max(24px,env(safe-area-inset-right)) 0 12px;border-radius:6px;box-shadow:0 0 0 300vmax var(--ink)}
+#opts .body{position:relative;padding:14px max(24px,env(safe-area-inset-right)) 18px 12px}
+#sel{display:flex;justify-content:space-between;gap:16px;margin-bottom:8px}#sel h3{font-size:22px;font-weight:900;line-height:1.15}#sel p,.o p{color:#aab2c0;font-size:14px}.bst{flex:none;text-align:right}.bst b{font-size:22px;font-weight:900}#clear{display:block;margin-left:auto;border:0;background:none;color:#c3cad6;text-decoration:underline;padding:4px 0;font-size:14px}
+.o{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 12px;padding:9px 0;border-top:1px solid #232a38}.o h4{font-weight:800;font-size:15px;line-height:40px}
+.seg{display:flex;flex-wrap:wrap;gap:5px}.seg button{flex:1 0 auto;min-width:48px;height:40px;border:0;border-radius:4px;background:#1f2634;padding:0 11px;font-weight:700;font-size:14px;color:#dfe4ec}.seg button:hover{background:#313b50}.seg button[aria-pressed=true]{background:#fff;color:#0a0c11}
+.seg.ic button{display:flex;flex-direction:column;align-items:center;justify-content:center;height:62px;gap:3px}.seg svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.o p{margin-top:5px}
+#liv{display:flex;gap:5px;flex-wrap:wrap}.lv{width:37px;height:37px;border-radius:50%;border:3px solid var(--ink);box-shadow:0 0 0 2px transparent}.lv[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
+#setup footer{grid-column:1/3;background:#141924;position:relative;z-index:2;padding:10px max(24px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));display:flex;justify-content:flex-end}#go{width:min(440px,100%);font-size:24px;font-style:italic;height:58px}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,15,.74);padding:16px;z-index:5}#help{display:flex}
+.card{background:#141924;border-radius:8px;padding:24px 28px;width:min(470px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y}.card>p{color:#c3cad6;margin-top:6px}.card nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.card nav .big{flex:1 1 auto;padding:0 20px}#pause nav{flex-direction:column}#pause nav .big{flex:none}
+.kb{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:14px 0}.kb dt{font-weight:800}.kb dd{margin:0;color:#c3cad6}
+#results{position:fixed;inset:0;align-items:center;padding:16px max(5vw,var(--pad));background:linear-gradient(90deg,rgba(8,10,15,.8),transparent 66%)}
+#results .card{width:min(520px,100%)}.sum{display:flex;gap:34px;margin:16px 0 12px}.sum p{color:#aab2c0;font-size:14px}.sum b{font-size:30px;font-weight:900}#rnew{background:#8a2be2;border-radius:3px;padding:2px 8px;font-weight:800;font-size:14px;vertical-align:5px}
+.tw{max-height:38vh;overflow:auto;touch-action:pan-y}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-align:right;color:#aab2c0;font-weight:500;font-size:14px}td{text-align:right;padding:6px 0;border-top:1px solid #2a3245;font-weight:700}th:first-child,td:first-child{text-align:left}tr.top td{color:#dcb8ff}tr.bad td{color:#ff9a9a}td span{font-weight:500;font-size:13px}
 [hidden]{display:none!important}
 /* driving */
 .hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.55)}
@@ -45,6 +59,7 @@ dl{display:flex;gap:24px;margin:12px 0 14px}dt{color:#9aa3b3;font-size:13px}dd{m
 #lapn{font-size:13px;color:#c3cad6;font-weight:700}.pair{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-weight:700}.pair span:first-child{color:#aab2c0;font-weight:500}
 #secs{display:flex;gap:3px;margin-top:4px}.sec{white-space:nowrap;flex:1;background:rgba(10,12,17,.80);padding:3px 6px 5px;border-radius:4px;font-size:13px;font-weight:700;border-top:4px solid #5b6474}.sec span{display:block;font-variant-numeric:tabular-nums;font-size:15px}.sec.cur{border-color:#fff}.sec.p{border-color:#b45cff;color:#dcb8ff}.sec.g{border-color:#2fdc74;color:#a5f5c4}.sec.y{border-color:#ffd23f;color:#ffe99c}.sec.x{border-color:#ff6464;color:#ffb1b1}
 #map{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:180px;height:180px}
+#lights{top:24%;left:50%;transform:translateX(-50%);gap:10px;background:#0a0c11;border-radius:8px;padding:12px 16px}body #lights:not(.on){display:none!important}#lights i{width:clamp(26px,4vw,44px);aspect-ratio:1;border-radius:50%;background:#262b36}#lights i.on{background:#ff1a1a;box-shadow:0 0 22px #ff1a1a}
 #mid{top:15%;left:0;right:0;flex-direction:column;align-items:center;gap:8px}
 #msg{opacity:0;background:rgba(10,12,17,.86);padding:9px 20px;font-weight:800;font-size:20px;border-radius:4px;transition:opacity .15s;font-variant-numeric:tabular-nums;text-align:center;max-width:92vw}#msg.show{opacity:1}#msg.p{background:#8a2be2}
 #delta{opacity:0;font-weight:900;font-size:24px;padding:2px 14px;border-radius:4px;font-variant-numeric:tabular-nums}#delta.show{opacity:1}#delta.good{background:#12994c}#delta.bad{background:#c8182c}
@@ -55,34 +70,65 @@ dl{display:flex;gap:24px;margin:12px 0 14px}dt{color:#9aa3b3;font-size:13px}dd{m
 body[data-cam="1"]:not(.touch) #dash{display:none}
 .tb{display:none}body.touch[data-state=drive] .tb{display:flex;position:fixed;bottom:max(14px,env(safe-area-inset-bottom));gap:12px}#tl{left:max(14px,env(safe-area-inset-left))}#tr{right:max(14px,env(safe-area-inset-right));align-items:flex-end}
 .tb button{width:92px;height:92px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(10,12,17,.42);font-weight:900;font-size:15px;touch-action:none}.tb button.on{background:rgba(255,255,255,.55);color:#0a0c11}#tr button:last-child{height:124px;border-radius:26px}
-body.touch #dash{bottom:auto;top:max(12px,env(safe-area-inset-top));right:auto;left:calc(max(16px,env(safe-area-inset-left)) + 236px);width:196px;padding:7px 12px 8px;gap:9px}body.touch #gear{font-size:42px;width:32px}body.touch #kmh{font-size:30px}body.touch .pd,body.touch #aero{display:none}body.touch #mid{top:28%}body.touch #keys{display:none}
+body.touch #dash{bottom:auto;top:max(12px,env(safe-area-inset-top));right:auto;left:calc(max(16px,env(safe-area-inset-left)) + 236px);width:196px;padding:7px 12px 8px;gap:9px}body.touch #gear{font-size:42px;width:32px}body.touch #kmh{font-size:30px}body.touch .pd,body.touch #aero{display:none}body.touch #mid{top:28%}
 #ta{top:max(10px,env(safe-area-inset-top));right:max(150px,calc(env(safe-area-inset-right) + 140px));gap:8px;pointer-events:auto}#ta button{height:44px;border:0;border-radius:5px;background:rgba(10,12,17,.7);font-weight:700;padding:0 12px}body:not(.touch) #ta{display:none}body.touch #map{width:130px;height:130px}
-@media(max-width:760px){dl{gap:18px}.lv{width:38px;height:38px}.tk{width:112px}#tim{width:188px}#cur{font-size:29px}}
-@media(orientation:portrait){#menu{background:linear-gradient(180deg,rgba(8,10,15,.92),rgba(8,10,15,.6) 46%,transparent 58%),linear-gradient(0deg,rgba(8,10,15,.95),rgba(8,10,15,.7) 26%,transparent 36%)}body.touch #dash{top:calc(max(14px,env(safe-area-inset-top)) + 164px);left:var(--pad);width:200px}#tim{width:200px!important}body.touch #ta{right:max(10px,env(safe-area-inset-right));top:max(146px,calc(env(safe-area-inset-top) + 140px));flex-direction:column}body.touch #mid{top:34%}.tb button{width:78px;height:78px}#tr button:last-child{height:110px}}
-@media(max-height:480px){#menu h1{font-size:34px}#menu h1 span{display:inline;margin-left:.4em}#tname{margin-top:6px;font-size:19px}dl{margin:5px 0 7px}dd{font-size:15px}.big{height:44px;font-size:16px}#livs{margin-top:6px}.lv{width:34px;height:34px}.tk svg{height:32px}.tk{padding:4px 8px 6px;width:104px}#opt{display:none}#info{width:min(560px,100%)}}
+@media(max-width:1180px){#list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.o{grid-template-columns:84px minmax(0,1fr)}#tim{width:188px}#cur{font-size:29px}}
+@media(max-width:760px) and (orientation:portrait){#setup{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);}#setup header,#setup footer{grid-column:1}body[data-state=setup] #setup{display:flex;flex-direction:column;overflow-y:auto;touch-action:pan-y}#setup>*{flex:none}#setup header{position:sticky;top:0;padding-inline:14px}#setup footer{position:sticky;bottom:0;padding-inline:14px}#tracks{overflow:visible;padding:2px 14px 6px;order:0}#list{min-height:0;grid-auto-rows:104px;gap:6px}.tk{padding:6px 7px}#opts{overflow:hidden}#carwin{margin:6px 14px 0;height:150px}#opts .body{padding:12px 14px}.o{grid-template-columns:1fr;gap:0}.o h4{line-height:30px}#sel{flex-direction:column;gap:6px}.bst{display:flex;gap:10px;align-items:baseline;text-align:left}}
+@media(orientation:portrait){#home{justify-content:flex-start;padding-top:9vh;background:linear-gradient(180deg,rgba(8,10,15,.9),rgba(8,10,15,.6) 52%,transparent 66%)}#results{align-items:flex-end}body.touch #dash{top:calc(max(14px,env(safe-area-inset-top)) + 164px);left:var(--pad);width:200px}#tim{width:200px!important}body.touch #ta{right:max(10px,env(safe-area-inset-right));top:max(146px,calc(env(safe-area-inset-top) + 140px));flex-direction:column}body.touch #mid{top:34%}.tb button{width:78px;height:78px}#tr button:last-child{height:110px}}
+@media(max-height:480px){#home{gap:12px}#home h1{font-size:58px}#home nav .big{height:42px;font-size:16px}#home #play{height:52px;font-size:23px}#setup header{padding-block:6px}#setup header h2{font-size:22px}.back{height:38px}.back::before{top:14px}#list{grid-auto-rows:92px}#carwin{height:96px}#setup footer{padding-block:6px}#go{height:44px;font-size:19px}.card{padding:14px 18px}#pause nav{flex-direction:row}#pause nav .big{flex:1 1 auto}.card nav{margin-top:12px}.big{height:46px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body data-state="loading">
 <div id="load" class="v"><h1>F1 2027<span>Poly Edition</span></h1><div id="ltrack"></div><div id="ltext">Starting up</div><div id="lb"><div id="lbar"></div></div></div>
 
-<div id="menu" class="v">
-  <div id="info">
-    <h1><em>F1</em> 2027<span>Poly Edition</span></h1>
-    <p id="tname" style="margin-bottom:0"></p><div id="tgp"></div>
-    <dl><div><dt>Your best lap</dt><dd class="n" id="tbest"></dd></div><div><dt>Best sectors combined</dt><dd class="n" id="tideal"></dd></div><div><dt>Lap length</dt><dd class="n" id="tlen"></dd></div></dl>
-    <div class="row"><button class="big" id="go">Drive</button><button class="big alt" id="resume" hidden>Resume</button></div>
-    <div id="livs">Livery: <span id="livn"></span><div id="liv"></div></div>
-  </div>
-  <div id="bot"><div id="list"></div>
-    <div id="opt"><label for="gfx">Graphics <select id="gfx"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label><label><input type="checkbox" id="gh"> Show ghost</label><button id="mute">Sound on</button><button id="clear" hidden>Clear this best time</button><span id="keys">WASD or arrows to drive, C camera, H halo, E look back, R reset car, Enter restart, Esc menu</span></div></div>
+<div id="home" class="v">
+  <h1><em>F1</em> 2027<span>Poly Edition</span></h1>
+  <nav><button class="big" id="play">Race</button><button class="big alt" id="bhelp">How to drive</button><button class="big ghost mute">Sound on</button></nav>
+  <p id="count"></p>
 </div>
 
-<div id="tim" class="v hud"><div class="c"><div id="lapn">Out lap</div><div id="cur">0:00.000</div><div class="pair"><span>Last</span><span id="last">-:--.---</span></div><div class="pair"><span>Best</span><span id="best">-:--.---</span></div></div>
+<div id="setup" class="v">
+  <header><button class="back" id="tohome">Home</button><h2>Race setup</h2></header>
+  <section id="tracks" aria-label="Track"><div id="list"></div></section>
+  <section id="opts">
+    <div id="carwin"></div>
+    <div class="body">
+      <div id="sel"><div><h3 id="tname"></h3><p id="tgp"></p></div><div class="bst"><p id="tblab">Best lap</p><b id="tbest"></b><button id="clear" hidden>Clear</button></div></div>
+      <div class="o"><h4>Laps</h4><div class="seg" id="o-laps"></div></div>
+      <div class="o"><h4>Weather</h4><div><div class="seg ic" id="o-wx"></div><p id="wxn"></p></div></div>
+      <div class="o"><h4>Time of day</h4><div class="seg" id="o-tod"></div></div>
+      <div class="o"><h4>Graphics</h4><div class="seg" id="o-gfx"></div></div>
+      <div class="o"><h4>Car</h4><div><div id="liv"></div><p id="livn"></p></div></div>
+      <div class="o"><h4>Camera</h4><div class="seg" id="o-cam"></div></div>
+      <div class="o"><h4>Racing line</h4><div class="seg" id="o-guide"></div></div>
+      <div class="o"><h4>Ghost car</h4><div class="seg" id="o-ghost"></div></div>
+      <div class="o"><h4>Speed in</h4><div class="seg" id="o-unit"></div></div>
+    </div>
+  </section>
+  <footer><button class="big" id="go">Drive</button></footer>
+</div>
+
+<div id="pause" class="v ov"><div class="card"><h2>Paused</h2><p id="pinfo"></p><nav><button class="big" id="presume">Resume</button><button class="big alt" id="prestart">Restart</button><button class="big ghost" id="psetup">Race setup</button><button class="big ghost" id="phome">Home</button><button class="big ghost mute">Sound on</button></nav></div></div>
+
+<div id="results" class="v"><div class="card"><h2>Finished</h2><p id="rtrack"></p>
+  <div class="sum"><div><p>Fastest lap</p><b id="rbest"></b> <span id="rnew">New best</span></div><div><p>Total time</p><b id="rtot"></b></div></div>
+  <div class="tw"><table><thead><tr><th>Lap</th><th>S1</th><th>S2</th><th>S3</th><th>Time</th></tr></thead><tbody id="rrows"></tbody></table></div>
+  <nav><button class="big" id="ragain">Race again</button><button class="big alt" id="rsetup">Race setup</button><button class="big ghost" id="rhome">Home</button></nav></div></div>
+
+<div id="help" class="ov" hidden><div class="card"><h2>How to drive</h2>
+  <dl class="kb"><dt>W or up arrow</dt><dd>Throttle</dd><dt>S or down arrow</dt><dd>Brake and reverse</dd><dt>A D or left right</dt><dd>Steer</dd><dt>C</dt><dd>Change camera</dd><dt>E</dt><dd>Look behind</dd><dt>R</dt><dd>Put the car back on track</dd><dt>H</dt><dd>Halo on or off</dd><dt>Enter</dt><dd>Restart</dd><dt>Esc</dt><dd>Pause</dd></dl>
+  <p>On a phone or tablet, use the buttons on the screen. Controllers work too: triggers for throttle and brake, left stick to steer.</p>
+  <p>Leave the track with all four wheels and that lap is deleted. Sectors turn purple for your fastest ever.</p>
+  <nav><button class="big" id="hclose">Got it</button></nav></div></div>
+
+<div id="tim" class="v hud"><div class="c"><div id="lapn">Lap 1</div><div id="cur">0:00.000</div><div class="pair"><span>Last</span><span id="last">-:--.---</span></div><div class="pair"><span>Best</span><span id="best">-:--.---</span></div></div>
   <div id="secs"><div class="sec" id="s0">Sector 1<span>--.---</span></div><div class="sec" id="s1">Sector 2<span>--.---</span></div><div class="sec" id="s2">Sector 3<span>--.---</span></div></div></div>
 <canvas id="map" class="v hud" width="360" height="360"></canvas>
 <div id="mid" class="v hud"><div id="delta"></div><div id="msg"></div></div>
-<div id="dash" class="v hud"><div id="leds"></div><div id="gear">N</div><div><div id="kmh">0</div><small>km/h</small></div><div class="pd"><i id="brkb"></i></div><div class="pd"><i id="gasb"></i></div><div id="aero">Straight mode</div></div>
+<div id="dash" class="v hud"><div id="leds"></div><div id="gear">N</div><div><div id="kmh">0</div><small id="unit">km/h</small></div><div class="pd"><i id="brkb"></i></div><div class="pd"><i id="gasb"></i></div><div id="aero">Straight mode</div></div>
+<div id="lights" class="v hud"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="ta" class="v hud"><button id="bcam">Camera</button><button id="brst">Reset</button><button id="bmenu">Menu</button></div>
 <div id="tl" class="tb"><button data-t="l" aria-label="Steer left">Left</button><button data-t="r" aria-label="Steer right">Right</button></div>
 <div id="tr" class="tb"><button data-t="brk">Brake</button><button data-t="gas">Go</button></div>
@@ -95,6 +141,7 @@ body.touch #dash{bottom:auto;top:max(12px,env(safe-area-inset-top));right:auto;l
 <script src="world.js"></script>
 <script src="scenery.js"></script>
 <script src="car.js"></script>
+<script src="menu.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

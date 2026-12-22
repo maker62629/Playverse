@@ -97,11 +97,21 @@ function buildLine() {
   const X = i => px[i] + rx[i] * line[i], Z = i => pz[i] + rz[i] * line[i], c = new Float32Array(N);
   for (let i = 0; i < N; i++) { const a = mod(i - 4), b = mod(i + 4), h1 = Math.atan2(X(i) - X(a), Z(i) - Z(a)), h2 = Math.atan2(X(b) - X(i), Z(b) - Z(i)); c[i] = Math.abs(wrapA(h2 - h1)) / (4 * STEP); }
   boxS(c, 3, 1);
-  for (let i = 0; i < N; i++) { const k = Math.max(c[i], 1e-5); let v = 95; for (let q = 0; q < 6; q++) v = Math.min(95, Math.sqrt((22 + 0.33 * v) * 0.96 / k)); vmax[i] = v; }
-  for (let q = 0; q < 2; q++) for (let i = N - 1; i >= 0; i--) { const n = vmax[mod(i + 1)], a = 23 + 0.24 * n; vmax[i] = Math.min(vmax[i], Math.sqrt(n * n + 2 * a * STEP)); }
+  lineK = c; buildSpeeds(1);
+}
+let lineK = null, guideMesh = null;
+function buildSpeeds(g) {   // g = grip, 1 when dry
+  const c = lineK;
+  for (let i = 0; i < N; i++) { const k = Math.max(c[i], 1e-5); let v = 95; for (let q = 0; q < 6; q++) v = Math.min(95, Math.sqrt((22 + 0.33 * v) * 0.96 * g / k)); vmax[i] = v; }
+  for (let q = 0; q < 2; q++) for (let i = N - 1; i >= 0; i--) { const n = vmax[mod(i + 1)], a = (23 + 0.24 * n) * (0.55 + 0.45 * g); vmax[i] = Math.min(vmax[i], Math.sqrt(n * n + 2 * a * STEP)); }
   const cap = vmax.slice(); for (let q = 0; q < 2; q++) for (let i = 0; i < N; i++) { const p = vmax[mod(i - 1)], a = Math.min(12.5, 980 / Math.max(p, 5)) - 0.0010 * p * p; vmax[i] = Math.min(cap[i], Math.sqrt(p * p + 2 * Math.max(a, 0) * STEP)); }
   for (let i = 0; i < N; i++) { const a = vmax[mod(i - 2)], b = vmax[mod(i + 2)]; brakeI[i] = clamp((a - b) / STEP / 4 * vmax[i] / 32, 0, 1); }
   boxS(brakeI, 4, 1);
+}
+// optional painted guide along the fastest line: green to go, red to brake
+function buildGuide() {
+  const m = patch(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), { key: 'guide', util: false, vd: 'attribute vec4 aT; varying vec4 vT;', vm: 'vT = aT;', fd: 'varying vec4 vT;', fc: 'float b = vT.z; vec3 gc = b < 0.35 ? mix(vec3(0.02, 0.75, 0.16), vec3(0.95, 0.62, 0.0), b / 0.35) : mix(vec3(0.95, 0.62, 0.0), vec3(0.95, 0.03, 0.02), min(1.0, (b - 0.35) / 0.3)); float q = fract((vT.y - abs(vT.x) * 1.6) / 5.0); diffuseColor = vec4(gc * 0.9, 0.5 * step(q, 0.62) * smoothstep(0.235, 0.19, abs(vT.x)));' });
+  guideMesh = ribbon({ mat: m, k: 2, has: () => true, pos: (i, j) => [line[i] + (j ? 0.24 : -0.24), 0.022], ex: (i, j, a) => [j ? 0.24 : -0.24, a, Math.max(brakeI[i], brakeI[mod(i + 6)]), 0] }); guideMesh.visible = setup.guide;
 }
 function buildEdges() {
   kerbL = new Uint8Array(N); kerbR = new Uint8Array(N); limL = new Float32Array(N); limR = new Float32Array(N); runL = new Uint8Array(N); runR = new Uint8Array(N);
@@ -170,9 +180,9 @@ const GL_UTIL = `
  vec3 bumpN(vec3 n, float h){ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), a = cross(sy, n), b = cross(n, sx); float d = dot(sx, a); vec3 g = sign(d) * (dFdx(h) * a + dFdy(h) * b); return normalize(abs(d) * n - g); }`;
 function patch(m, o) {
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uN: { value: TEX.noise }, uT, uCam, uHype }, o.uniforms || {});
+    Object.assign(sh.uniforms, { uN: { value: TEX.noise }, uT, uCam, uHype, uWet }, o.uniforms || {});
     sh.vertexShader = (o.vd || '') + '\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (o.vm || '')).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (o.vn || '')).replace('#include <fog_vertex>', '#include <fog_vertex>\n' + (o.ve || ''));
-    let f = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uN; uniform float uT; uniform vec3 uCam;\n' + (o.fd || ''));
+    let f = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uN; uniform float uT, uWet; uniform vec3 uCam;\n' + (o.fd || ''));
     f = f.replace('#include <clipping_planes_pars_fragment>', '#include <clipping_planes_pars_fragment>\n' + (o.util === false ? '' : GL_UTIL));
     f = f.replace('#include <color_fragment>', '#include <color_fragment>\n float gRough = 0.0; vec3 gEmit = vec3(0.0); float gH = 0.0;\n' + (o.fc || ''));
     f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if (gRough > 0.0) roughnessFactor = gRough;\n' + (o.fr || ''));
@@ -212,7 +222,9 @@ function buildRoad() {
      float chk = 0.0; if (al < 1.6) { vec2 q = floor(vec2(lat, al) / 0.4); chk = 1.0; float w = mod(q.x + q.y, 2.0); c = mix(vec3(0.02), vec3(0.72), w) * worn; }
      c = mix(c, vec3(0.70, 0.71, 0.70) * (1.0 - rub * 0.55), p * worn * 0.93);
      if (uLt > 0.0) c *= mix(vec3(1.0), lightPool(al), uLt);
-     diffuseColor.rgb = c; gRough = mix(0.93, 0.60, clamp(rub * 1.35, 0.0, 1.0)) - p * 0.25 - (n0.r - 0.5) * 0.12;` });
+     gRough = mix(0.93, 0.60, clamp(rub * 1.35, 0.0, 1.0)) - p * 0.25 - (n0.r - 0.5) * 0.12;
+     float pud = 0.0; if (uWet > 0.0) { pud = smoothstep(0.80 - uWet * 0.26, 0.92 - uWet * 0.24, texture2D(uN, vec2(lat / 17.0, al / 46.0) + 0.21).r * 0.75 + n1.r * 0.25) * (1.0 - 0.55 * exp(-dl * dl / 4.0)); c *= mix(1.0, 0.52, uWet) * (1.0 - 0.28 * pud); gRough = mix(gRough, mix(0.34, 0.06, pud), uWet); if (uLt > 0.0) { float a2 = abs(fract(al / 42.0) - 0.5) * 2.0; float gz = 1.0 - clamp(normalize(vViewPosition).y, 0.0, 1.0); gEmit = vec3(1.0, 0.93, 0.80) * uLt * uWet * (0.035 + 0.16 * pud) * smoothstep(0.9, 0.0, a2) * (0.5 + 0.9 * st.b) * smoothstep(0.55, 0.95, gz); } }
+     diffuseColor.rgb = c;`, fn: 'if (uWet > 0.0) { vec2 rp = vec2(lat, al) * 1.7; float rh = texture2D(uN, rp + vec2(uT * 0.31, uT * 0.17)).g + texture2D(uN, rp * 1.3 - vec2(uT * 0.23, -uT * 0.29)).g; vec3 fl = normalize(mix(normal, nonPerturbedNormal, clamp(0.55 * uWet + pud, 0.0, 1.0))); normal = bumpN(fl, rh * 0.0016 * pud * (1.0 - smoothstep(0.01, 0.08, aa))); }' });
   const cols = [-hw, -hw * 0.66, -hw * 0.33, 0, hw * 0.33, hw * 0.66, hw];
   ribbon({ mat: road, k: 7, has: () => true, pos: (i, j) => [cols[j], 0], uv: (i, j, a) => [cols[j] / 1.1, a / 1.1], ex: (i, j, a) => [cols[j], a, line[i], brakeI[i]], flip: false });
   // ---- run-off, one ribbon per side; the ground type is chosen per pixel so edges look natural ----
@@ -234,6 +246,7 @@ function buildRoad() {
      else if (ty == 5.0) { c = mix(tar * 1.05, texture2D(uCon, vW / 4.0).rgb * 0.42, 0.45); c *= 0.82 + 0.3 * n1.r; c = mix(c, uP1 * 0.8, step(d, 0.9) * step(4.0, w) * 0.85); c *= 1.0 - 0.45 * smoothstep(0.9, 0.0, w - d); gRough = 0.84; }
      c *= 1.0 - 0.32 * smoothstep(0.8, 0.0, w - d);
      if (uLt > 0.0) c *= mix(vec3(1.0), lightPool(al), uLt * 0.9);
+     if (uWet > 0.0) { c *= mix(1.0, ty >= 4.0 ? 0.55 : 0.74, uWet); if (ty >= 4.0) gRough = mix(gRough, mix(0.38, 0.09, smoothstep(0.5, 0.7, n0.r * 0.7 + n1.r * 0.3)), uWet); }
      diffuseColor.rgb = c;`,
     fn: ' normal = bumpN(normal, (n1.r * 0.05 + texture2D(uN, vW / 0.9).g * 0.012) * (1.0 - smoothstep(0.02, 0.12, aa)));' });
   const F = [0, 0.12, 0.4, 0.75, 1];
@@ -247,7 +260,7 @@ function buildRoad() {
     fc: `float al = vT.y, d = vT.x, ab = fwidth(al) + 0.003; float q = abs(fract(al / 3.2) - 0.5) * 3.2; float w = smoothstep(0.8 - ab, 0.8 + ab, q); vec4 n1 = texture2D(uN, vW / 3.3), n0 = texture2D(uN, vW / 0.8);
       vec3 c = mix(uK1, uK2, w) * (0.80 + 0.28 * n1.r); c = mix(c, vec3(0.045), clamp(smoothstep(0.52, 0.8, texture2D(uN, vec2(d / 1.1, al / 40.0)).b) * 0.72 * smoothstep(1.5, 0.2, d) + smoothstep(0.80, 0.95, n0.g) * 0.4, 0.0, 0.85));
       float rib = fract(al / 0.4); gH = (smoothstep(0.0, 0.62, rib) - smoothstep(0.72, 1.0, rib)) * 0.022 * smoothstep(0.1, 0.35, d) * (1.0 - smoothstep(0.05, 0.22, ab)); c *= 1.0 - 0.28 * smoothstep(0.80, 0.98, rib) * (1.0 - smoothstep(0.05, 0.22, ab));
-      if (uLt > 0.0) c *= mix(vec3(1.0), lightPool(al), uLt); diffuseColor.rgb = c; gRough = 0.55 + 0.25 * n1.r;`, fn: 'normal = bumpN(normal, gH);' });
+      if (uLt > 0.0) c *= mix(vec3(1.0), lightPool(al), uLt); diffuseColor.rgb = c * mix(1.0, 0.72, uWet); gRough = mix(0.55 + 0.25 * n1.r, 0.20, uWet);`, fn: 'normal = bumpN(normal, gH);' });
   const KP = [[-0.02, 0.002], [0.22, 0.034], [0.85, 0.062], [KERB_W - 0.2, 0.075], [KERB_W - 0.2, 0.075], [KERB_W, -0.03]];
   for (const s of [1, -1]) {
     const f = i => { let m = 1; for (let k = 1; k <= 3; k++) if (!kerbA(s)[mod(i + k)] || !kerbA(s)[mod(i - k)]) { m = Math.min(m, k / 4); } return m; };
