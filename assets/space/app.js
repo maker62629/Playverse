@@ -267,7 +267,7 @@ function ui(s) {
 }
 function card(s, y, it) {
   const i = y.items.indexOf(it), L = y.items.length; let pic = '', act = '', more = '';
-  if (s.sec === 'games') { pic = `<img src="${it.img}" alt="${esc(it.name)} screenshot">`; act = `<a href="${it.link}">Play</a>`; }
+  if (s.sec === 'games') { if (it.img) pic = `<img src="${it.img}" alt="${esc(it.name)} screenshot">`; act = `<a href="${it.link}">Play</a>`; }
   if (s.sec === 'calculator') { if (it.img) pic = `<img class="lcd" src="${it.img}" alt="${esc(it.name)} on the calculator">`; act = `<a href="${it.link}">Get it on my calculator</a>`;
     more = `<p class="fine">${esc(it.keys)}</p><p class="fine">Made by ${esc(it.by)}.${it.jb ? ' Needs the arTIfiCE jailbreak on OS 5.5 or newer.' : ''}</p>`; }
   if (s.sec === 'formulas') { pic = `<div class="eq">${esc(it.eq)}</div>`; more = '<p class="fine">Sending this one to a TI-84 Evo is coming soon.</p>'; }
