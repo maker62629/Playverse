@@ -1,4 +1,4 @@
-// coderX Evo link: sends programs to a TI-84 Evo over Web Serial (Chrome/Edge).
+// Playverse Evo link: sends programs to a TI-84 Evo over Web Serial (Chrome/Edge).
 // The TI-84 Evo shows up as a USB serial port (VID 0451, PID e018) and talks
 // Kermit at 115200 baud. Protocol details ported from TI-84 Evo Tools by
 // matthewyang204 (MIT licence): https://github.com/matthewyang204/TI-84-Evo-tools

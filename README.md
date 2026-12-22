@@ -1,4 +1,4 @@
-# coderX
+# Playverse
 
 Browser games and calculator games, hosted on GitHub Pages. The home page is a 3D galaxy where every game is a planet.
 

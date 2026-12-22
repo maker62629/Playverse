@@ -1,4 +1,4 @@
-# coderX game: PIG (TI-84 Evo / Python)
+# Playverse game: PIG (TI-84 Evo / Python)
 # First to 50 wins. Roll as much as you like, but a 1 loses your points for that turn.
 import random
 GOAL = 50

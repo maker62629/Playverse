@@ -1,6 +1,6 @@
-# coderX test game: GUESS (TI-84 Evo / Python)
+# Playverse test game: GUESS (TI-84 Evo / Python)
 import random
-print("CODERX GUESS")
+print("PLAYVERSE GUESS")
 print("1 to 100")
 n = random.randint(1, 100)
 t = 0

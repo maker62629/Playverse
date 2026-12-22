@@ -1,4 +1,4 @@
-# coderX game: FIFTEEN (TI-84 Evo / Python)
+# Playverse game: FIFTEEN (TI-84 Evo / Python)
 # Slide the tiles back into order. Arrows slide a tile into the gap. Clear quits.
 import ti_draw as d
 from ti_system import get_key

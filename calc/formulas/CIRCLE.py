@@ -1,4 +1,4 @@
-# coderX formula: CIRCLE - equation of a circle from center and a point
+# Playverse formula: CIRCLE - equation of a circle from center and a point
 from math import sqrt
 print("CIRCLE EQUATION")
 h = float(input("center x? "))

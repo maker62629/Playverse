@@ -1,4 +1,4 @@
-# coderX formula: DISTMID - distance, midpoint and slope of two points
+# Playverse formula: DISTMID - distance, midpoint and slope of two points
 from math import sqrt
 print("TWO POINTS")
 x1 = float(input("x1? "))

@@ -1,4 +1,4 @@
-# coderX game: MEMORY (TI-84 Evo / Python)
+# Playverse game: MEMORY (TI-84 Evo / Python)
 # Find all 8 pairs. Arrows move, enter flips a card. Clear quits.
 import ti_draw as d
 from ti_system import get_key
