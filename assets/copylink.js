@@ -1,4 +1,4 @@
-// Footer "copy link" button: copies the coderX home page address
+// Footer "copy link" button: copies the Playverse home page address
 (function () {
   const btn = document.getElementById("copyLink");
   if (!btn) return;

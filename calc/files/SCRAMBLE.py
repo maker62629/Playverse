@@ -1,4 +1,4 @@
-# coderX game: SCRAMBLE (TI-84 Evo / Python)
+# Playverse game: SCRAMBLE (TI-84 Evo / Python)
 # Unscramble 5 words. 2 tries each.
 import random
 WORDS = ["PLANET", "GUITAR", "ORANGE", "PENCIL", "SCHOOL", "RABBIT", "CASTLE",

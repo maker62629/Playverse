@@ -1,4 +1,4 @@
-# coderX game: CODEBRK (TI-84 Evo / Python)
+# Playverse game: CODEBRK (TI-84 Evo / Python)
 # Crack the 4 digit code. Digits are 1 to 6. 10 tries.
 import random
 code = [random.randint(1, 6) for _ in range(4)]

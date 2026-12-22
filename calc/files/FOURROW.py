@@ -1,4 +1,4 @@
-# coderX game: FOURROW (TI-84 Evo / Python)
+# Playverse game: FOURROW (TI-84 Evo / Python)
 # Four in a row against the calculator. Left/right pick a column, enter drops. Clear quits.
 import ti_draw as d
 from ti_system import get_key

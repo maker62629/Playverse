@@ -1,4 +1,4 @@
-# coderX game: REACT (TI-84 Evo / Python)
+# Playverse game: REACT (TI-84 Evo / Python)
 # Wait for GO, then press any key as fast as you can. 5 rounds. Lower is better.
 import ti_draw as d
 from ti_system import get_key

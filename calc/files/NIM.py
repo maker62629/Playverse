@@ -1,4 +1,4 @@
-# coderX game: NIM (TI-84 Evo / Python)
+# Playverse game: NIM (TI-84 Evo / Python)
 # Take 1, 2 or 3 sticks. Whoever takes the last stick loses.
 import random
 sticks = random.randint(15, 25)

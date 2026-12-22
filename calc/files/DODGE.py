@@ -1,4 +1,4 @@
-# coderX game: DODGE (TI-84 Evo / Python)
+# Playverse game: DODGE (TI-84 Evo / Python)
 # Left/right move. Dodge the falling blocks. Clear quits.
 import ti_draw as d
 from ti_system import get_key

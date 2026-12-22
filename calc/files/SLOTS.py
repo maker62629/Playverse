@@ -1,4 +1,4 @@
-# coderX game: SLOTS (TI-84 Evo / Python)
+# Playverse game: SLOTS (TI-84 Evo / Python)
 # Each spin costs 10. Three 7s pay 100, any other three pay 40, any pair pays 15.
 import random
 SYMBOLS = "7OX+="

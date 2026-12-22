@@ -1,4 +1,4 @@
-# coderX game: MINES (TI-84 Evo / Python)
+# Playverse game: MINES (TI-84 Evo / Python)
 # Arrows move, enter digs, 2nd flags, clear quits. 10 mines on a 9x9 board.
 import ti_draw as d
 from ti_system import get_key

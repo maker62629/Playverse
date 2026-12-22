@@ -1,4 +1,4 @@
-# coderX game: 2048 (TI-84 Evo / Python)
+# Playverse game: 2048 (TI-84 Evo / Python)
 # Arrows slide the tiles. Same numbers merge. Clear quits.
 import ti_draw as d
 from ti_system import get_key

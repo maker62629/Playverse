@@ -1,4 +1,4 @@
-# coderX game: HANGMAN (TI-84 Evo / Python)
+# Playverse game: HANGMAN (TI-84 Evo / Python)
 import random
 WORDS = ["APPLE", "BEACH", "CHAIR", "DANCE", "EAGLE", "FLAME", "GRAPE",
          "HOUSE", "JUICE", "KNIFE", "LEMON", "MANGO", "NIGHT", "OCEAN",

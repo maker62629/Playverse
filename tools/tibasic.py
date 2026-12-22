@@ -1,4 +1,4 @@
-"""Tiny TI-BASIC tokenizer for the coderX calculator games (TI-84 Plus CE .8xp).
+"""Tiny TI-BASIC tokenizer for the Playverse calculator games (TI-84 Plus CE .8xp).
 
 Write programs in plain text using these spellings:
   ->  store arrow      !=  not equal     <= >=  comparisons
@@ -82,7 +82,7 @@ def tokenize(src):
     return b"\x3F".join(tokenize_line(l) for l in lines)
 
 
-def build_8xp(body, name, comment="coderX calculator game"):
+def build_8xp(body, name, comment="Playverse calculator game"):
     data = struct.pack("<H", len(body)) + body
     vname = name.encode().ljust(8, b"\0")
     entry = (struct.pack("<HH", 0x0D, len(data)) + b"\x05" + vname + b"\x00\x00"

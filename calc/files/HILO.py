@@ -1,4 +1,4 @@
-# coderX game: HILO (TI-84 Evo / Python)
+# Playverse game: HILO (TI-84 Evo / Python)
 # Higher or lower? One wrong guess ends it.
 import random
 NAMES = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]

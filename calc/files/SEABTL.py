@@ -1,4 +1,4 @@
-# coderX game: SEABTL (TI-84 Evo / Python)
+# Playverse game: SEABTL (TI-84 Evo / Python)
 # Sea Battle. 3 ships (sizes 3, 2, 2) hide in the sea. Sink them in 20 shots.
 # Arrows aim, enter fires, clear quits.
 import ti_draw as d

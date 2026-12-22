@@ -1,4 +1,4 @@
-# coderX game: MATHQUIZ (TI-84 Evo / Python)
+# Playverse game: MATHQUIZ (TI-84 Evo / Python)
 # 10 quick math questions.
 import random
 score = 0

@@ -1,4 +1,4 @@
-# coderX game: TICTAC (TI-84 Evo / Python)
+# Playverse game: TICTAC (TI-84 Evo / Python)
 # You are X. Press 1-9 like the keypad (7 is top left). Clear quits.
 import ti_draw as d
 from ti_system import get_key

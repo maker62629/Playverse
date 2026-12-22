@@ -13,7 +13,7 @@ const autoLook = id => { const h = [...id].reduce((a, c) => (a * 31 + c.charCode
   return { k: [0, 1, 2, 3, 4, 5, 6, 15, 16][h % 9], c: [c(0, .6, .38), c(35, .65, .58), c(170, .8, .68)], atm: c(10, .8, .68) }; };
 const lookOf = id => LOOKS[id] || (LOOKS[id] = autoLook(id));
 const SECTIONS = {
-  galaxy: { name: 'coderX', neb: ['#16306a', '#5a2348'], systems: [] },
+  galaxy: { name: 'Playverse', neb: ['#16306a', '#5a2348'], systems: [] },
   hub: { name: 'Choose your section', neb: ['#1b4f7a', '#7a2f4f'], parent: 'galaxy', systems: [{ name: '', items: [
     { id: 'games', name: 'Games', tag: GAMES_.length + ' planets', look: 'sec-games', to: 'games' },
     { id: 'calculator', name: 'Calculator Games', tag: CALC.length + ' planets', look: 'sec-calculator', to: 'calculator' },

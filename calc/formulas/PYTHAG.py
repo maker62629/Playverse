@@ -1,4 +1,4 @@
-# coderX formula: PYTHAG - Pythagorean theorem
+# Playverse formula: PYTHAG - Pythagorean theorem
 # Enter 0 for the side you want to find.
 from math import sqrt
 print("PYTHAGOREAN")

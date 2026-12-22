@@ -1,4 +1,4 @@
-# coderX game: SNAKE (TI-84 Evo / Python)
+# Playverse game: SNAKE (TI-84 Evo / Python)
 # Arrows move, clear quits. Eat the red squares to grow.
 import ti_draw as d
 from ti_system import get_key

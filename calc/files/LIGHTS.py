@@ -1,4 +1,4 @@
-# coderX game: LIGHTS (TI-84 Evo / Python)
+# Playverse game: LIGHTS (TI-84 Evo / Python)
 # Lights Out. Arrows move, enter flips a light and the 4 next to it. Clear quits.
 import ti_draw as d
 from ti_system import get_key
