@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Get a Calculator Game | coderX</title>
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#05060d">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="assets/style.css?v=6">
+  <link rel="stylesheet" href="assets/style.css?v=11">
   <style>
     .calc-main { max-width: 760px; padding-top: 30px; padding-bottom: 60px; }
     .back { font-family: var(--mono); font-size: 0.9rem; color: var(--muted); display: inline-block; margin-bottom: 14px; }
@@ -29,7 +29,7 @@
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .tab { font-family: var(--mono); background: var(--panel); color: var(--muted); border: 1px solid var(--line);
       border-radius: var(--radius); padding: 9px 16px; cursor: pointer; font-size: 0.95rem; }
-    .tab.on { color: var(--green); border-color: var(--green); box-shadow: 0 0 12px #39ff7a44; }
+    .tab.on { color: var(--green); border-color: var(--green); box-shadow: 0 0 12px #ffe9b844; }
     .tab:disabled { opacity: 0.4; cursor: not-allowed; }
     .panel { background: rgba(7, 11, 18, 0.92); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
     .panel[hidden] { display: none; }
@@ -38,7 +38,7 @@
     ol.steps b { color: var(--cyan); }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
     .sbtn { font-family: var(--mono); font-size: 1rem; border-radius: var(--radius); padding: 12px 18px; cursor: pointer;
-      border: 1px solid var(--green); background: #39ff7a; color: #000; font-weight: 700; }
+      border: 1px solid var(--green); background: var(--sun); color: #0a0d1a; font-weight: 700; }
     .sbtn:disabled { opacity: 0.45; cursor: not-allowed; }
     .sbtn.ghost { background: transparent; color: var(--cyan); border-color: var(--cyan); font-weight: 400; font-size: 0.9rem; }
     .bar { height: 6px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
@@ -60,19 +60,19 @@
   </style>
 </head>
 <body>
-  <canvas id="rain"></canvas>
+  <canvas id="stars" aria-hidden="true"></canvas>
 
   <header>
     <nav class="wrap">
       <a href="index.html" class="logo"><img src="assets/logo.png" alt=""><b>coder<span>X</span></b></a>
       <div class="nav-links">
-        <a href="calc-games.html">calc stash</a>
+        <a href="calc-games.html">all calculator games</a>
       </div>
     </nav>
   </header>
 
   <main class="wrap calc-main" id="main">
-    <a class="back" href="calc-games.html">← back to calculator games</a>
+    <a class="back" id="back" href="index.html#calculator">← back to space</a>
     <div class="game">
       <div class="ico" id="ico"></div>
       <div>
@@ -145,7 +145,7 @@
     <button type="button" class="copy-link" id="copyLink">copy link</button>
   </footer>
 
-  <script src="assets/calc-catalog.js?v=2"></script>
+  <script src="assets/calc-catalog.js?v=3"></script>
   <script src="assets/vendor/ticalc-usb.js?v=1"></script>
   <script src="assets/evo-link.js?v=2"></script>
   <script>
@@ -199,6 +199,7 @@
         $("shot").hidden = false;
         $("ico").style.display = "none";
       }
+      $("back").href = "index.html#calc-" + g.id;   // back to this game's planet
       $("title").textContent = g.title;
       $("desc").textContent = g.desc;
       $("controls").textContent = "Controls: " + g.controls;
@@ -359,6 +360,6 @@
     }
   </script>
   <script src="assets/copylink.js?v=1"></script>
-  <script src="assets/rain.js?v=3"></script>
+  <script src="assets/stars.js?v=1"></script>
 </body>
 </html>
