@@ -6,6 +6,8 @@ const LOOKS = {
   'powder-dash':       {k:3,  c:['#f4faff','#9cc3e6','#3a7fc4'], atm:'#a9dcff', size:1},
   'garage-kings':      {k:15, c:['#5a6470','#c2561c','#ff8a2a'], atm:'#ff8a3c', size:.95, ring:{k:0,a:'#ff7a22',b:'#5c3a28',r:[1.45,1.8]}},
   'f1-2027':           {k:15, c:['#1d3f9e','#c9a21c','#ffe9a0'], atm:'#6f9cff', size:.85, ring:{k:1,a:'#e0262c',b:'#fff',r:[1.45,2.05]}, extra:'cars'},
+  'f1-2026':           {k:15, c:['#e8590c','#222a35','#ffd0a0'], atm:'#ff9d52', size:.85, ring:{k:1,a:'#e0262c',b:'#fff',r:[1.45,2.05]}, extra:'cars'},
+  'kanjo-cut-up':      {k:5,  c:['#0b0e1a','#ffc21a','#ff4fae'], atm:'#ffb347', size:.95},
   'blockhaven':        {k:9,  c:['#63b23f','#7d5433','#3b86d8'], atm:'#9fe08a', size:1.05},
   'skyline-drone':     {k:5,  c:['#0e1030','#38c6ff','#ff4fae'], atm:'#5a7dff', size:1.1, extra:'drone'},
   'crackshot':         {k:10, c:['#f3dfc2','#ffc21a','#ff8a00'], atm:'#ffe9b8', size:.95},

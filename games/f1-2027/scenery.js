@@ -114,7 +114,7 @@ function buildGantry() {
   // the gate over the finish line, with the five start lights
   const g = new Geo(), hw = W / 2, a = -(limA(-1)[0] + 1.4), b = limA(1)[0] + 1.4, H = 7.2; for (const x of [a, b]) for (const z of [-0.5, 0.5]) g.cyl([x, -1, z], [x, H + 1.9, z], 0.14, 0.14, 8, [0.10, 0.105, 0.12]);
   for (const y of [H, H + 1.9]) for (const z of [-0.5, 0.5]) g.cyl([a, y, z], [b, y, z], 0.09, 0.09, 6, [0.12, 0.125, 0.14]); for (let x = a; x < b - 0.8; x += 1.5) for (const z of [-0.5, 0.5]) { g.cyl([x, H, z], [x + 0.75, H + 1.9, z], 0.04, 0.04, 5, STEEL); g.cyl([x + 0.75, H + 1.9, z], [x + 1.5, H, z], 0.04, 0.04, 5, STEEL); }
-  g.box(0, H - 1.1, -0.6, 5.4, 1.1, 0.3, DARK); for (let k = 0; k < 5; k++) for (const y of [0.3, 0.75]) g.glow(2.6, q => q.ball((k - 2) * 1.02, H - 1.1 + y, -0.78, 0.17, 0.17, 0.06, 10, 6, y < 0.5 ? [0.05, 0.9, 0.18] : [0.10, 0.012, 0.012]));
+  g.box(0, H - 1.1, -0.6, 5.4, 1.1, 0.3, DARK); for (let k = 0; k < 5; k++) for (const y of [0.3, 0.75]) g.glow(2.6, q => q.ball((k - 2) * 1.02, H - 1.1 + y, -0.78, 0.17, 0.17, 0.06, 10, 6, y < 0.5 ? [0.02, 0.02, 0.022] : [0.10, 0.012, 0.012]));
   const m = addMesh(g.build(), MAT.metal, true), p = at(0, 0, 0); m.position.set(p[0], p[1], p[2]); m.rotation.y = Math.atan2(tx[0], tz[0]);
   const t = canvasTex(2048, 256, (c, w, h) => { c.fillStyle = '#0b0e14'; c.fillRect(0, 0, w, h); c.fillStyle = '#e10600'; c.fillRect(0, h - 22, w, 22); c.fillStyle = '#fff'; c.font = 'italic 900 150px Inter, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(TR.city.toUpperCase() + '  2027', w / 2, h / 2 - 6, w * 0.9); }, { repeat: false });
   for (const z of [-0.62, 0.62]) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(13, b - a - 1), 1.62), new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: TOD.lights ? 0.5 : 0.06, roughness: 0.5 })); pm.position.set(0, H + 0.95, z); if (z < 0) pm.rotation.y = Math.PI; m.add(pm); }
@@ -213,10 +213,11 @@ function buildCrossing() {
   const g = new Geo(), L = []; g.box(0, -9, 0, 1.6, 7.6, 1.6, CONC); crossings.forEach(c => { for (const k of [-15, 15]) for (const s of [1, 0, -1]) { const p = at(c[0] + k, s * (W / 2), 0); if (trackDist(p[0], p[2], 60) > -99) { let lowD = 1e9; for (let q = -40; q <= 40; q++) { const j = mod(c[1] + q); lowD = Math.min(lowD, Math.hypot(px[j] - p[0], pz[j] - p[2])); } if (lowD > W / 2 + 3) L.push({ x: p[0], y: p[1], z: p[2] }); } } }); scatter(g.build(), MAT.prop, L, { cast: true });
 }
 async function buildWorld(id, progress) {
+  WX = WXDEF[setup.wx] || WXDEF.clear;
   const step = async (f, t) => { progress(f, t); await nextFrame(); };
   await step(0.02, 'Surveying the circuit'); disposeWorld(); cull = []; world = new THREE.Group(); scene.add(world); occ = new Grid(20); FLAGS = [];
   buildShape(id); findCorners(); const r = rng(1000 + id * 131);
-  await step(0.12, 'Painting the sky'); const g = E.ground === 'sand' ? new THREE.Color(0.42, 0.35, 0.26) : new THREE.Color(0.125, 0.135, 0.10); makeSky(TR.tod, (id * 0.37) % 1 + 0.1, g); setupShadow();
+  await step(0.12, 'Painting the sky'); const g = E.ground === 'sand' ? new THREE.Color(0.42, 0.35, 0.26) : new THREE.Color(0.125, 0.135, 0.10); makeSky(setup.tod === 'auto' ? TR.tod : setup.tod, (id * 0.37) % 1 + 0.1, g); setupShadow();
   makeMats(); initPeople(); initBuildings();
   E.paving = new THREE.MeshStandardMaterial({ map: TEX.asphalt, roughness: 0.93, color: 0xb8b8b8, envMapIntensity: 0.6 });
   E.shoulder = patch(new THREE.MeshStandardMaterial({ map: E.ground === 'sand' ? TEX.sand : TEX.grass, roughness: 0.96, envMapIntensity: 0.7 }), { key: 'shoulder', uniforms: { uTint: { value: V3(E.tint) }, uS: { value: E.ground === 'sand' ? 1 : 0 } }, vd: 'varying vec3 vW;', vm: 'vW = position; vMapUv = position.xz / 2.4;', fd: 'varying vec3 vW; uniform vec3 uTint; uniform float uS;', fc: 'vec4 n0 = texture2D(uN, vW.xz / 71.0), n2 = texture2D(uN, vW.xz / 430.0); diffuseColor.rgb = (uS > 0.5 ? diffuseColor.rgb : gTone(diffuseColor.rgb) * 1.45) * uTint * (0.70 + 0.36 * n0.r + 0.36 * n2.r); if (uS < 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.30, 1.06, 0.66), smoothstep(0.5, 0.8, n2.b * 0.6 + n0.b * 0.4) * 0.6);' });
@@ -231,7 +232,7 @@ async function buildWorld(id, progress) {
   await step(0.76, 'Trackside details'); buildProps(r);
   // spectators on the grass banks
   if (!E.city || E.city === 'sparse') corners.forEach(c => { if (r() < 0.3) return; for (let k = 0; k < 130 * Q.density; k++) { const i = mod(c.i - 40 + Math.floor(r() * 80)), s = r() < 0.7 ? c.out : -c.out, p = spot(i, s, limA(s)[i] + 5 + Math.pow(r(), 1.3) * 12); if (!(crossings.length && bridge[i]) && trackDist(p.x, p.z, 50) > 3.5 && free(p.x, p.z, 0.6)) person(p.x, p.y - 0.06, p.z, p.ry, r() < 0.8 ? 0 : 1, r); } });
-  await step(0.84, 'Planting trees'); plantTrees(id, r); flushPeople(); flushFlags();
+  await step(0.84, 'Planting trees'); plantTrees(id, r); flushPeople(); flushFlags(); buildSpeeds(WX.grip); buildGuide();
   await step(0.94, 'Warming up'); world.updateMatrixWorld(true); world.traverse(o => { o.matrixAutoUpdate = false; });
 }
 function updateWorld() {
