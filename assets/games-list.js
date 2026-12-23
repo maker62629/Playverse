@@ -265,5 +265,14 @@ window.GAMES = [
     image: "games/wiggle-wilds/cover.jpg",
     clip: "games/wiggle-wilds/clip.mp4",
     description: "Slither, snack, survive. Grow your snake on fruit, boost past rivals and top the leaderboard."
+  },
+  {
+    title: "Offshore",
+    folder: "offshore",
+    category: "Action",
+    genre: "Surfing",
+    image: "games/offshore/cover.jpg",
+    clip: "games/offshore/clip.mp4",
+    description: "Carve a giant teal wave at golden hour, launch off the lip, spin, flip and grab the board in the air, and ride through barrels for points."
   }
 ];
