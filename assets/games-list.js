@@ -274,5 +274,14 @@ window.GAMES = [
     image: "games/offshore/cover.jpg",
     clip: "games/offshore/clip.mp4",
     description: "Carve a giant teal wave at golden hour, launch off the lip, spin, flip and grab the board in the air, and ride through barrels for points."
+  },
+  {
+    title: "Siege of Emberhold",
+    folder: "siege-of-emberhold",
+    category: "Strategy",
+    genre: "Tower Defense",
+    image: "games/siege-of-emberhold/cover.jpg",
+    clip: "games/siege-of-emberhold/clip.mp4",
+    description: "Build and upgrade five kinds of towers on island maps, command your knight, call meteors and reinforcements, and hold the castle against goblins, orcs, wyverns, giants and a dragon."
   }
 ];
