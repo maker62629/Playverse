@@ -30,7 +30,7 @@ window.GAMES = [
     genre: "Racing",
     image: "games/powder-dash/cover.jpg",
     clip: "games/powder-dash/clip.mp4",
-    description: "3D downhill ski and snowboard racer. Four slopes, gates and jumps, race the bots."
+    description: "3D ski and snowboard game. Six mountains, tricks, races against bots, trick jams and live rides with friends."
   },
   {
     title: "Crackshot",
