@@ -283,5 +283,29 @@ window.GAMES = [
     image: "games/siege-of-emberhold/cover.jpg",
     clip: "games/siege-of-emberhold/clip.mp4",
     description: "Build and upgrade five kinds of towers on island maps, command your knight, call meteors and reinforcements, and hold the castle against goblins, orcs, wyverns, giants and a dragon."
+  },
+  {
+    title: "Momiji Pass",
+    folder: "momiji-pass",
+    category: "Racing",
+    genre: "Drift Racing",
+    image: "games/momiji-pass/cover.jpg",
+    description: "Drift a mountain pass in autumn. Chain slides through hairpins, chase rivals and race lap after lap, or take a free drive."
+  },
+  {
+    title: "Frostline Rally",
+    folder: "frostline-rally",
+    category: "Racing",
+    genre: "Rally Racing",
+    image: "games/frostline-rally/cover.jpg",
+    description: "Snow rally in an orange 80s rally car against three rivals on forest stages with jumps, hairpins and a frozen lake, with co-driver pace notes."
+  },
+  {
+    title: "Lupine Lake",
+    folder: "lupine-lake",
+    category: "Adventure",
+    genre: "Fishing",
+    image: "games/lupine-lake/cover.jpg",
+    description: "Cast a line on a quiet mountain lake at golden hour. Catch fish, upgrade your rod and lures, and fill your journal."
   }
 ];
