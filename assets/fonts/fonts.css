@@ -1,0 +1,3 @@
+/* Playverse fonts, served from this site so a school network that blocks Google Fonts can't stall the page. Latin letters only; anything else uses the system font. */
+@font-face{font-family:Figtree;font-style:normal;font-weight:400 700;font-display:swap;src:url(figtree.woff2) format("woff2")}
+@font-face{font-family:Unbounded;font-style:normal;font-weight:500 700;font-display:swap;src:url(unbounded.woff2) format("woff2")}

@@ -34,11 +34,24 @@ for (const sec of ['games', 'calculator', 'formulas']) {
 SECTIONS.hub.systems[0].items.forEach(i => i.hash = i.id);
 
 /* ---------- 3D setup ---------- */
+/* Quality tiers: 'full' (best looking), 'medium' (lighter 3D) and 'lite' (a still picture, no 3D). The tier is chosen once, before the first frame:
+   the visitor's own choice wins; otherwise a weak machine (little memory, few cores, or software drawing) gets a lighter tier. Slow frames can still move it down later. */
+const CHOICE = (() => { try { return localStorage.getItem('pv-quality') || 'auto'; } catch (e) { return 'auto'; } })();
+const guess = () => { const mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
+  if (mem <= 2) return 'lite'; if (mem <= 4 || cores <= 4) return 'medium'; return 'full'; };
+let tier = CHOICE === 'balanced' ? 'medium' : ['full', 'lite'].includes(CHOICE) ? CHOICE : guess();
+const goLite = () => { document.body.classList.add('nogl'); tier = 'lite'; };
 let gl = null;
-try { gl = new T.WebGLRenderer({ canvas: $('sky'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { document.body.classList.add('nogl'); }
+if (tier !== 'lite') {
+  try { gl = new T.WebGLRenderer({ canvas: $('sky'), antialias: tier === 'full', powerPreference: 'high-performance' });
+    // Software drawing (no graphics card) is far too slow for the 3D scene, unless the visitor asked for it.
+    const g = gl.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), name = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : '';
+    if (CHOICE !== 'full' && (/swiftshader|llvmpipe|software|microsoft basic/i.test(name) || g.getParameter(g.MAX_TEXTURE_SIZE) < 4096)) { gl.forceContextLoss(); gl.dispose(); gl = null; goLite(); }
+  } catch (e) { console.warn('3D start failed', e); gl = null; goLite(); }
+} else goLite();
 const FOV = 40, TAN = Math.tan(FOV * Math.PI / 360), D = 100;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, .1, 3000);
-let W = 1, H = 1, U = 1, dpr = Math.min(devicePixelRatio || 1, 2), now = 0, sway = 0;
+let W = 1, H = 1, U = 1, dpr = tier === 'medium' ? 1 : Math.min(devicePixelRatio || 1, 1.5), now = 0, sway = 0;
 const time = { value: 0 }, px = { value: 1 }, gpx = { value: 1 };
 const col = h => new T.Color(h);
 const mat = (vs, fs, u, o) => new T.ShaderMaterial(Object.assign({ vertexShader: vs, fragmentShader: fs, uniforms: u }, o));
@@ -138,14 +151,14 @@ const comet = new T.Mesh(QUAD, mat(FLAT_VS, `varying vec2 vU;uniform float o;voi
 /* ---------- The galaxy ---------- */
 const galaxy = new T.Group(), galSpin = new T.Group(); galaxy.add(galSpin); scene.add(galaxy);
 function buildGalaxy() {
-  const R = seeded(77), gauss = () => (R() + R() + R() + R() - 2) / 1.15, n = innerWidth < 700 ? 42000 : 64000, core = col('#ffe2b0'), mid = col('#8fb4ff'), out = col('#3f7bff'), pink = col('#ff5a8e'), k = new T.Color();
+  const R = seeded(77), gauss = () => (R() + R() + R() + R() - 2) / 1.15, n = tier === 'medium' ? 9000 : innerWidth < 700 ? 14000 : 24000, boost = Math.pow(64000 / n, .75), core = col('#ffe2b0'), mid = col('#8fb4ff'), out = col('#3f7bff'), pink = col('#ff5a8e'), k = new T.Color();
   galSpin.add(points(n, (i, p, c, s) => {
     const u = R(); let x, y, z, l, size;
     if (u < .2) { const r = Math.pow(R(), 1.7) * 15, a = R() * 6.283, h = gauss() * 4.2 * Math.exp(-r / 10) * Math.min(1, .15 + r / 5); x = Math.cos(a) * r; y = Math.sin(a) * r; z = h; k.copy(core).lerp(mid, R() * .22 + r / 60); l = .11; size = .34 + R() * .3; }
     else { const r = 6 + Math.pow(R(), .8) * 52, main = R() < .74, arm = main ? (R() * 2 | 0) * 3.1416 : 1.35 + (R() * 2 | 0) * 3.1416, a = arm + Math.log(r / 5) * 2.35, sp = (main ? 2.9 : 4.2) + r * .085, loose = R() < .34 ? 3 : 1;
       x = Math.cos(a) * r + gauss() * sp * loose; y = Math.sin(a) * r + gauss() * sp * loose; z = gauss() * (1.1 + 6 / (1 + r * .2)) * .6; k.copy(core).lerp(mid, clamp(r / 22, 0, 1)).lerp(out, clamp((r - 20) / 42, 0, 1) * .85);
       const hot = R(); if (hot < .035 && r > 12) { k.copy(pink); l = .45; size = .5 + R() * .6; } else { l = (.13 + R() * .2) * clamp(.45 + r / 40, .5, 1); size = .26 + R() * .34; if (hot > .996) { l = .8; size = .8 + R() * .7; k.lerp(col('#ffffff'), .35); } } l *= loose > 1 ? .55 : 1; }
-    p.set([x, y, z], i * 3); c.set([k.r * l, k.g * l, k.b * l], i * 3); s[i] = size * .8; }, GAL_VS));
+    p.set([x, y, z], i * 3); l *= boost; c.set([k.r * l, k.g * l, k.b * l], i * 3); s[i] = size * .8 * Math.pow(boost, .2); }, GAL_VS));
   // soft gas along the arms
   galSpin.add(points(420, (i, p, c, s) => { const r = 4 + Math.pow(R(), .75) * 46, a = (i % 2) * 3.1416 + Math.log(r / 5) * 2.35 + gauss() * .13; p.set([Math.cos(a) * r, Math.sin(a) * r, 0], i * 3);
     k.copy(core).lerp(out, clamp(r / 26, 0, 1)); if (i % 9 === 0 && r > 12) k.copy(pink); const l = .03 * (1.2 - r / 60) * clamp(r / 14, .3, 1); c.set([k.r * l, k.g * l, k.b * l], i * 3); s[i] = 12 + R() * 13; }, GAL_VS));
@@ -295,6 +308,8 @@ function fill() {
   $('list').innerHTML = h || '<p id="none">No planet matches that. Try a shorter word.</p>'; $('list').scrollTop = 0;
 }
 function openAtlas() { $('q').value = ''; fill(); $('atlas').showModal(); if (matchMedia('(hover:none)').matches) $('shut').focus(); }
+$('atlas').addEventListener('close', () => setTimeout(() => { if (!gl && !$('atlas').open && !at.item && at.sec !== 'galaxy') nav(''); }, 80)); // still-picture mode has no sky to look at behind the list
+{ const q = $('qsel'); q.value = ['full', 'balanced', 'lite'].includes(CHOICE) ? CHOICE : 'auto'; q.onchange = () => { try { localStorage.setItem('pv-quality', q.value); } catch (e) {} location.reload(); }; }
 $('find').onclick = openAtlas; $('shut').onclick = () => $('atlas').close(); $('q').oninput = fill;
 addEventListener('keydown', e => { if ($('atlas').open || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'Escape' && at.sec !== 'galaxy') $('back').click(); else if (e.key === '/') { e.preventDefault(); openAtlas(); } });
@@ -348,11 +363,17 @@ addEventListener('hashchange', route); addEventListener('popstate', () => { if (
 if (gl) {
   gl.setClearColor('#05060d'); buildGalaxy(); size(); show('galaxy'); addEventListener('resize', size); $('sky').addEventListener('webglcontextrestored', () => setTimeout(size));
   const first = ROUTES[location.hash.slice(1)]; if (first && first.sec !== 'galaxy') { at = first; ui(first); show(first.sec); fixCentres(); view = aim(first); } else ui(at);
-  let last = 0, sum = 0, cnt = 0; const loop = ts => { requestAnimationFrame(loop); const raw = (ts - last) / 1000, dt = Math.min(raw || .016, .05); last = ts; fixDone(); syncCentres(); frame(dt);
-    // Slow phone? Draw fewer pixels instead of dropping frames.
-    if (raw < .5 && !tw) { sum += raw; if (++cnt === 50) { if (sum / 50 > .027 && dpr > 1) { dpr = Math.max(1, dpr - .5); size(); } sum = cnt = 0; } } };
+  let last = 0, sum = 0, cnt = 0, seen = 0;
+  const lite = () => { // too slow even at the lightest 3D: switch to the still picture
+    if (!gl) return; gl.forceContextLoss(); gl.dispose(); gl = null; goLite(); tw = null; route(); };
+  const loop = ts => { if (!gl) return; requestAnimationFrame(loop); const raw = (ts - last) / 1000, dt = Math.min(raw || .016, .05); last = ts; fixDone(); syncCentres(); frame(dt);
+    // Slow machine? First draw fewer pixels, then fewer stars, then fall back to the still picture. Judged over 20 frames; one-off hitches (raw > .15 s) don't count.
+    if (CHOICE === 'auto' && !tw && raw < .15 && ++seen > 6) { sum += raw; if (++cnt === 20) { const avg = sum / 20; sum = cnt = 0;
+      if (avg > .026) { if (dpr > 1) { dpr = Math.max(1, dpr - .25); size(); } else if (tier === 'full') { tier = 'medium'; const g = galSpin.children[0]; if (g) g.geometry.setDrawRange(0, Math.floor(g.geometry.attributes.position.count * .45)); } else if (avg > .045) lite(); } } } };
   let known = 0; const fixDone = () => { const n = Object.keys(built).length; if (n !== known) { known = n; fixCentres(); } };
   requestAnimationFrame(loop);
-  setTimeout(() => { build('hub'); layout('hub'); gl.compile(scene, cam); if (shown !== 'hub') built.hub.g.visible = false; }, 500);
+  // Build the section planets and compile their shaders while the browser is idle, so the Enter click is smooth.
+  const warm = () => { if (!gl || built.hub) return; build('hub'); layout('hub'); gl.compile(scene, cam); if (shown !== 'hub') built.hub.g.visible = false; };
+  setTimeout(() => { if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 3000 }); else warm(); }, 900);
 } else route();
 }
