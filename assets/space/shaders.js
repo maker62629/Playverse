@@ -202,7 +202,7 @@ void main(){vec3 p=vec3(vU.x*asp,vU.y,s)*1.25;vec3 w=vec3(fbm(p*1.3+s),fbm(p*1.3
 
 const GAL_VS = `attribute float sz;attribute vec3 col;varying vec3 vC;uniform float t,px;
 void main(){vC=col;vec3 p=position;float r=length(p.xy);float an=t*.9/(6.+r*.35);float c=cos(an),s=sin(an);p.xy=mat2(c,s,-s,c)*p.xy;
-  vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(sz*px/-m.z,1.4,420.);}`;
+  vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(sz*px/-m.z,1.4,160.);}`;
 const DOT_FS = `precision mediump float;varying vec3 vC;void main(){float d=length(gl_PointCoord-.5)*2.;float f=max(1.-d,0.);gl_FragColor=vec4(vC*f*f*1.5,1.);}`;
 const SKY_VS = `attribute float sz;attribute vec3 col;varying vec3 vC;uniform float t,px;
 void main(){vC=col*(.72+.28*sin(t*(.6+fract(sz*7.)*1.6)+position.x));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=sz*px;}`;

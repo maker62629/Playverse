@@ -90,3 +90,11 @@ body:not([data-level=galaxy]) #hero{opacity:0;visibility:hidden;translate:0 30px
 .foot>*{flex:1;min-height:46px;padding:0 16px;display:grid;place-items:center;border:1px solid var(--line);border-radius:23px;color:inherit;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
 .foot>*:hover{background:#1a2140}
 .nojs{position:fixed;inset:80px 0 auto;z-index:5;display:flex;gap:24px;justify-content:center}.nojs a{color:var(--ice)}
+
+/* Quality choice, in the list's footer */
+#quality{display:flex;align-items:center;justify-content:center;gap:8px;flex-basis:100%;border:0!important;min-height:36px!important;color:var(--dim);font-size:14px!important;font-weight:500!important}
+#quality select{height:36px;padding:0 10px;border-radius:18px;background:#0d1122;border:1px solid var(--line);color:var(--ink);font-size:14px}
+/* Still-picture mode (no 3D): a saved picture of the galaxy instead of the live sky */
+body.nogl #sky{display:none}
+body.nogl #stage{background:#05060d url(galaxy-still.jpg) center 38%/cover no-repeat}
+body.nogl:not([data-level=galaxy]) #stage{filter:brightness(.55) blur(2px)}
