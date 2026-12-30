@@ -258,12 +258,11 @@ window.GAMES = [
     description: "First-person zombie wave survival. 20 waves or endless, three zones, ten weapons, bosses and workshop upgrades."
   },
   {
-    title: "Wiggle Wilds",
+    title: "Wiggle Wilds: Overgrown",
     folder: "wiggle-wilds",
     category: "Arcade",
     genre: "Snake Arena",
     image: "games/wiggle-wilds/cover.jpg",
-    clip: "games/wiggle-wilds/clip.mp4",
     description: "Slither, snack, survive. Grow your snake on fruit, boost past rivals and top the leaderboard."
   },
   {
