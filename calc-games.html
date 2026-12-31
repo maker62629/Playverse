@@ -6,12 +6,12 @@
 <title>Calculator Games | Playverse</title>
 <meta name="theme-color" content="#05060d">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=3">
-<link rel="stylesheet" href="assets/simple.css?v=1">
+<link rel="stylesheet" href="assets/simple.css?v=2">
 <script data-goatcounter="https://maker62629.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
-<header class="top"><a class="logo" href="index.html"><img src="assets/logo.png?v=4" alt="">Playverse</a><a class="back" href="index.html#menu">← Back</a></header>
+<header class="top"><a class="logo" href="index.html">Playverse</a><a class="back" href="index.html#menu">← Back</a></header>
 <main>
   <div class="bar"><h2>Calculator Games</h2><input id="search" type="search" placeholder="Search games" aria-label="Search games"></div>
   <p style="color:var(--muted);margin-bottom:18px">Games for the TI-84 Plus CE and TI-84 Evo. Pick one to send it to your calculator.</p>
@@ -25,7 +25,7 @@ const grid=document.getElementById("grid"),searchEl=document.getElementById("sea
 function render(){
   const q=searchEl.value.trim().toLowerCase();
   const list=window.CALC_GAMES.filter(g=>g.title.toLowerCase().includes(q));
-  grid.innerHTML=list.length?list.map(g=>`<a class="tile shot" href="calc-game.html?g=${encodeURIComponent(g.id)}"><div class="pic">${g.shot?`<img loading="lazy" decoding="async" alt="" src="${esc(g.shot)}">`:`<div style="font-size:3rem;display:grid;place-items:center;height:100%">${g.emoji||""}</div>`}</div><b>${esc(g.title)}</b></a>`).join(""):'<p class="empty">No games match that.</p>';
+  grid.innerHTML=list.length?list.map((g,i)=>`<a style="animation-delay:${Math.min(i,24)*35}ms" class="tile shot" href="calc-game.html?g=${encodeURIComponent(g.id)}"><div class="pic">${g.shot?`<img loading="lazy" decoding="async" alt="" src="${esc(g.shot)}">`:`<div style="font-size:3rem;display:grid;place-items:center;height:100%">${g.emoji||""}</div>`}</div><b>${esc(g.title)}</b></a>`).join(""):'<p class="empty">No games match that.</p>';
 }
 searchEl.addEventListener("input",render);render();
 </script>
