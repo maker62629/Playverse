@@ -129,7 +129,7 @@ window.GAMES = [
     genre: "Casino",
     image: "games/jackpot-arcade/cover.jpg",
     clip: "games/jackpot-arcade/clip.mp4",
-    description: "Play-money casino arcade: Crash, Mines, Plinko, Blackjack, Tower, Chicken and more. No real money."
+    description: "A boardwalk arcade with 14 play-money games: slots, a coaster crash, a horse derby, plinko, blackjack and more. Earn tickets, open prizes, and never spend real money."
   },
   {
     title: "Ghost Protocol",
@@ -183,7 +183,7 @@ window.GAMES = [
     genre: "Rhythm",
     image: "games/pulse-runner/cover.jpg",
     clip: "games/pulse-runner/clip.mp4",
-    description: "Neon rhythm game. Hit D F J K as notes cross the line across synthwave tracks and four difficulties."
+    description: "Run to the beat. Hit D F J K, slide, and jump hurdles with Space across 12 songs, each with its own world, plus a new daily run."
   },
   {
     title: "Flipside Courier",
@@ -219,7 +219,7 @@ window.GAMES = [
     genre: "Arcade",
     image: "games/vault-pinball/cover.jpg",
     clip: "games/vault-pinball/clip.mp4",
-    description: "Neon pinball with three tables, missions, multiball locks and high scores."
+    description: "Pinball heists. Knock down the guards, crack the vault and make the getaway shot on three tables, with 24 pieces of loot to keep."
   },
   {
     title: "Firewall Tactics",
@@ -237,7 +237,7 @@ window.GAMES = [
     genre: "Sports",
     image: "games/neon-putt/cover.jpg",
     clip: "games/neon-putt/clip.mp4",
-    description: "3D mini golf on rooftop courses. Drag to putt, play the daily hole and unlock balls in the locker."
+    description: "3D mini golf with 45 holes in five worlds. Take on rivals or friends, collect gems, play the daily hole or go endless in Long Haul."
   },
   {
     title: "Orbital Fortune",
