@@ -49,7 +49,7 @@ void main(){
   if((fl&32)!=0) l=max(l,vec3(1.12));
   vLit=l*(aA.z/255.);
   float t=aB.z/255.,m=aB.w/255.;
-  vTint=(fl&16)!=0? mix(mix(vec3(1.0,1.0,1.02),vec3(1.62,1.12,.6),t),mix(vec3(.68,.9,.95),vec3(.74,1.05,.6),t),m):vec3(1.);
+  vTint=(fl&16)!=0? mix(mix(vec3(1.0,1.0,1.02),vec3(1.14,.9,.5),t),mix(vec3(.68,.9,.95),vec3(.74,1.05,.6),t),m):vec3(1.);
   vec3 d=w-uCam; vFog=vec4(skyAt(normalize(d)),fogF(d));
   gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);
 }`;
@@ -176,7 +176,7 @@ function updateSky(t, dt, o) {
   const up = s > -0.12; U.uSun.value.set(Math.cos(a), s, 0.35).normalize(); if (!up) U.uSun.value.multiplyScalar(-1);
   U.uHor.value.copy(PAL.nightH).lerp(PAL.dayH, day).lerp(PAL.duskH, dusk * 0.62).lerp(PAL.tideH, tide * (1 - day)); U.uZen.value.copy(PAL.nightZ).lerp(PAL.dayZ, day).lerp(PAL.duskZ, dusk * 0.5).lerp(PAL.tideZ, tide * (1 - day));
   U.uGlow.value.copy(up ? PAL.sunDusk : PAL.moon).multiplyScalar(up ? 0.2 + dusk * 1.1 : 0.22);
-  U.uSunCol.value.copy(up ? PAL.sunDay : PAL.moon).lerp(PAL.sunDusk, up ? dusk * 0.7 : 0).multiplyScalar(up ? smoothstep(-0.06, 0.22, s) * 0.62 : 0.2);
+  U.uSunCol.value.copy(up ? PAL.sunDay : PAL.moon).lerp(PAL.sunDusk, up ? dusk * 0.7 : 0).multiplyScalar(up ? smoothstep(-0.06, 0.22, s) * 0.52 : 0.2);
   U.uAmb.value.copy(PAL.ambNight).lerp(PAL.ambDay, day).lerp(PAL.ambDusk, dusk * 0.5).lerp(PAL.ambTide, tide * (1 - day) * 0.8);
   const far = o.far; U.uFog.value.set(far * 0.62, far * 0.98); U.uDark.value = 0.035 + (o.bright || 0) * 0.05;
   if (o.under) { tmpC.copy(PAL.underDay).multiplyScalar(0.12 + 0.88 * day); U.uUnder.value.set(tmpC.r, tmpC.g, tmpC.b, 1); U.uFog.value.set(0, 22); }
@@ -267,7 +267,7 @@ function vmFor(id) {
 function drawHeld(id, sw, bobx, boby, use, light) {
   if (id !== vmId) { if (vmCur) vmRoot.remove(vmCur); vmCur = vmFor(id); vmRoot.add(vmCur); vmId = id; }
   const s = Math.sin(sw * Math.PI), q = Math.sin(sw * sw * Math.PI), nar = Math.min(1, vmCam.aspect / 1.4);
-  vmRoot.position.set((0.44 - s * 0.24 - use * 0.3) * nar + bobx, -0.36 + s * 0.1 - q * 0.06 + boby + use * 0.1, -0.82 - s * 0.16 + use * 0.1); vmRoot.rotation.set(-s * 0.85 + use * 0.25, s * 0.3 + use * 0.2, s * 0.3);
+  vmRoot.position.set((0.62 - s * 0.24 - use * 0.3) * nar + bobx, -0.45 + s * 0.1 - q * 0.06 + boby + use * 0.1, -1.24 - s * 0.16 + use * 0.1); vmRoot.rotation.set(-s * 0.85 + use * 0.25, s * 0.3 + use * 0.2, s * 0.3);
   const l = vmCur.userData.glow ? [1, 1, 1] : light; for (const m of vmMats) m.color.setRGB(m.userData.base.r * l[0], m.userData.base.g * l[1], m.userData.base.b * l[2]);
 }
 function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5) * GFX.scale); renderer.setSize(w, h, false); camera.aspect = vmCam.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); vmCam.updateProjectionMatrix(); }

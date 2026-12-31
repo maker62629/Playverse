@@ -184,8 +184,8 @@ function lootFor(x, y, z) {
 }
 
 // ---------------- the hearth ----------------
-const newHaven = () => ({ placed: false, x: 0, y: 0, z: 0, level: 1, hp: 100, lit: true, beacons: [0, 0, 0, 0], king: false, tides: 0 });
-const havenR = () => haven.placed && haven.lit ? 9 + haven.level * 5 : 0, hearthMax = () => 60 + haven.level * 40;
+const newHaven = () => ({ placed: false, x: 0, y: 0, z: 0, level: 1, hp: 150, lit: true, beacons: [0, 0, 0, 0], king: false, tides: 0 });
+const havenR = () => haven.placed && haven.lit ? 9 + haven.level * 5 : 0, hearthMax = () => 100 + haven.level * 50;
 function inHaven(x, y, z) { const r = havenR(); return r > 0 && Math.hypot(x - haven.x - 0.5, z - haven.z - 0.5) < r && Math.abs(y - haven.y) < 24; }
 const LOGS = ANYLOG, HEARTH_COST = [null, null, [[[PLANKS], 24], [[COBBLE, MOSSY], 32], [[COAL], 6]], [[[IRON_INGOT], 10], [[STONE_BRICK], 24], [[EMBER], 3]], [[[GOLD_INGOT], 6], [[GLASS], 12], [[EMBER], 6]], [[[DIAMOND], 5], [[BRICKS], 16], [[EMBER], 12]]];
 const HEARTH_PERKS = [null, 'The Hollow cannot appear inside the light, and you heal while you stand in it.', 'Wren the farmer moves in. Crops grow twice as fast, and the nearest beacon shows on your compass.', 'Bram the smith moves in, and every beacon shows on your compass.', 'Odile the trader moves in, and the light burns any Hollow that enters.', 'Isolde the guard moves in and shoots anything that attacks.'];
@@ -292,20 +292,20 @@ function stepActions(dt) {
   // attack
   if (mouse.lPress && onMob && !mh.mob.def.npc) {
     if (attackCd <= 0) { const tool = heldTool(), crit = P.vy < -1 && !P.onGround && !P.inWater; hitMob(mh.mob, (tool ? tool.dmg : 1.5) * (crit ? 1.5 : 1), d[0], d[2]); if (tool) { wear(inv, P.sel, tool.type === 'sword' ? 1 : 2); if (tool.fire) mh.mob.fire = 4; } if (crit) sparks(mh.mob.x, mh.mob.y + mh.mob.h * 0.7, mh.mob.z, 8, [1, 0.9, 0.5], 3); P.exhaust += 0.1; attackCd = tool && tool.type === 'sword' ? 0.3 : 0.42; sfx('swing'); } P.swing = 1; mining = null;
-  } else if (mouse.l && target && !onMob) {
+  } else if ((mouse.l || creative() && mouse.lPress) && target && !onMob) {
     if (creative()) { if (mouse.lPress || actionCd <= 0) { breakBlock(target.x, target.y, target.z); actionCd = 0.2; P.swing = 1; } }
     else { if (!mining || mining.x !== target.x || mining.y !== target.y || mining.z !== target.z || mining.sel !== P.sel) mining = { x: target.x, y: target.y, z: target.z, t: 0, need: mineTime(target.id), sel: P.sel, warn: !canHarvest(B[target.id]) }; mining.t += dt; if (P.swing <= 0.05) P.swing = 1; if (Math.floor(mining.t * 4) !== Math.floor((mining.t - dt) * 4)) { sfx('hit', target.id); const px = PIX[TILES[B[target.id].tex[2]]], q = ((Math.random() * 256) | 0) * 4; puff(target.x + 0.5 + target.nx * 0.55 + rnd(-0.3, 0.3), target.y + 0.5 + target.ny * 0.55 + rnd(-0.3, 0.3), target.z + 0.5 + target.nz * 0.55 + rnd(-0.3, 0.3), target.nx, 1, target.nz, px[q] / 255, px[q + 1] / 255, px[q + 2] / 255, 0.5); } if (mining.warn && mining.t > 0.6) { mining.warn = false; hint('You need a ' + ['', 'pickaxe', 'stone pickaxe', 'iron pickaxe'][B[target.id].tier] + ' to collect this'); } if (mining.t >= mining.need) { breakBlock(mining.x, mining.y, mining.z); mining = null; actionCd = 0.1; } }
   } else { if (mouse.lPress) { P.swing = 1; sfx('swing'); } mining = null; }
   if (mining && mining.need > 0.06 && isFinite(mining.need)) { crackMesh.visible = true; drawCrack(Math.min(9, Math.floor(mining.t / mining.need * 10))); } else crackMesh.visible = false;
   // use
   const bow = s && s.id === BOW, food = it && it.food;
-  if (mouse.rPress && onMob && (mh.mob.def.npc || mh.mob.def.passive)) { if (mh.mob.def.npc) { mouse.r = false; openTrade(mh.mob); } else if (s && s.id === WHEAT && !mh.mob.baby && !(mh.mob.love > 0)) { useHeld(1); mh.mob.love = 30; sparks(mh.mob.x, mh.mob.y + mh.mob.h + 0.2, mh.mob.z, 8, [1, 0.4, 0.55], 1, -1); sfx('eat'); P.swing = 1; } }
-  else if (mouse.rPress && target && !P.sneak && B[target.id].use) { useBlock(target); mouse.r = false; }
+  if (mouse.rPress && onMob && (mh.mob.def.npc || mh.mob.def.passive)) { if (mh.mob.def.npc) { mouse.r = mouse.rPress = false; openTrade(mh.mob); } else if (s && s.id === WHEAT && !mh.mob.baby && !(mh.mob.love > 0)) { useHeld(1); mh.mob.love = 30; sparks(mh.mob.x, mh.mob.y + mh.mob.h + 0.2, mh.mob.z, 8, [1, 0.4, 0.55], 1, -1); sfx('eat'); P.swing = 1; } }
+  else if (mouse.rPress && target && !P.sneak && B[target.id].use) { useBlock(target); mouse.r = mouse.rPress = false; }
   else if (mouse.rPress && it && (it.armor || it.charm)) { const g = it.armor ? 0 : 1, old = gear[g]; gear[g] = s; inv[P.sel] = old; hudDirty = true; sfx('craft'); toast('Wearing: ' + it.name); }
   else if (mouse.rPress && target && heldTool() && heldTool().type === 'hoe' && B[target.id].soil && !SOLID[world.getBlock(target.x, target.y + 1, target.z)]) { world.setBlock(target.x, target.y, target.z, FARMLAND); afterChange(target.x, target.y, target.z); wear(inv, P.sel, 1); sfx('dig', DIRT); P.swing = 1; }
   if (bow && mouse.r && (creative() || countItem(ARROW) > 0)) P.drawT = Math.min(1, P.drawT + dt * 1.25); else if (P.drawT > 0) { if (bow && P.drawT > 0.2) { const p = P.drawT; shoot('arrow', o[0] + d[0] * 0.3, o[1] - 0.08, o[2] + d[2] * 0.3, d[0], d[1], d[2], 12 + p * 24, 2 + p * 7, 'player'); if (!creative()) takeItem(ARROW, 1); wear(inv, P.sel, 1); sfx('bow'); P.swing = 0.4; } P.drawT = 0; } else if (bow && mouse.rPress) hint('You need arrows. Craft them from stone, a stick and a feather or string');
   if (food && mouse.r && !creative() && (P.hunger < 20 || it.heal)) { eatT += dt; if (Math.floor(eatT * 4) !== Math.floor((eatT - dt) * 4)) sfx('eat'); if (eatT >= 1.3) { eatT = 0; P.hunger = Math.min(20, P.hunger + food[0]); P.sat = Math.min(P.hunger, P.sat + food[1]); if (it.heal) healPlayer(it.heal); useHeld(1); hudDirty = true; } }
-  else { eatT = 0; if (mouse.r && target && !onMob && !bow && (mouse.rPress || actionCd <= 0) && s && (isBlock(s.id) || s.id === SEEDS)) { if (placeBlock(target)) actionCd = 0.22; } }
+  else { eatT = 0; if ((mouse.r || mouse.rPress) && target && !onMob && !bow && (mouse.rPress || actionCd <= 0) && s && (isBlock(s.id) || s.id === SEEDS)) { if (placeBlock(target)) actionCd = 0.22; } }
   if (mouse.mPress && target && creative()) { let id = target.id; if (id === FURNACE_LIT) id = FURNACE; const i = inv.findIndex((x, k) => k < 9 && x && x.id === id); if (i >= 0) P.sel = i; else if (!B[id].hidden) inv[P.sel] = { id, n: 64 }; hudDirty = true; } mouse.lPress = mouse.rPress = mouse.mPress = false;
 }
 function dropHeld(all) { const s = held(); if (!s) return; const n = all ? s.n : 1, d = lookDir(); spawnItem(s.id, n, P.x + d[0] * 0.4, P.y + P.eye - 0.3, P.z + d[2] * 0.4, s.d, [d[0] * 5, d[1] * 5 + 2, d[2] * 5], 1.5); s.n -= n; if (s.n <= 0) inv[P.sel] = null; hudDirty = true; P.swing = 1; }
