@@ -130,6 +130,7 @@ const Render = Object.assign({}, Hud, {
     for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, depthTest: false })); m.renderOrder = 3; m.visible = false; this.scene.add(m); this.rings.push(m); }
     this.aim = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.26, 28).rotateX(-Math.PI / 2), basic('#2bc4ff', { transparent: true, opacity: 0.8, depthTest: false })); this.aim.renderOrder = 7; this.scene.add(this.aim);
     this.level = new THREE.Group(); this.scene.add(this.level); this.guardM = [];
+    if (save.settings.quality === 'auto' && (/CrOS/.test(navigator.userAgent) || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4)) { this.auto = 1; this.scale = 0.75; } // small computers start lighter
     this.buildActors(); this.resize();
     window.addEventListener('resize', () => this.resize()); window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 250));
   },
@@ -145,7 +146,7 @@ const Render = Object.assign({}, Hud, {
   /* called every frame while playing: trade sharpness for speed when the machine struggles */
   adapt(dt) {
     if (save.settings.quality !== 'auto') return;
-    this.slowT = clamp((this.slowT || 0) + (dt > 0.026 ? dt : -dt * 0.6), 0, 3);
+    this.slowT = clamp((this.slowT || 0) + (dt > 0.0205 ? dt : -dt * 0.6), 0, 3);
     if (this.slowT > 1.6 && (this.auto || 0) < 3) { this.auto = (this.auto || 0) + 1; this.slowT = 0; this.scale = [1, 0.75, 0.6, 0.48][this.auto]; this.resize(); }
   },
   worldToScreen(x, y, h = 0) { const v = V3.a.set(x / T, h, y / T).project(this.cam); return { x: (v.x + 1) / 2 * this.sw, y: (1 - v.y) / 2 * this.sh }; },

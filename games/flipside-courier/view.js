@@ -102,6 +102,7 @@ function pool(n, vs, fs, geo, blend) {
 V.init = function (canvas, quality) {
   if (!window.THREE) return false;
   V.quality = quality || 'auto';
+  if (V.quality === 'auto' && WEAK) { V.auto = 1; V.scale = 0.75; }
   try { gl = new THREE.WebGLRenderer({ canvas: canvas, antialias: V.quality !== 'low', powerPreference: 'high-performance', alpha: false }); } catch (e) { return false; }
   gl.outputColorSpace = THREE.LinearSRGBColorSpace; gl.toneMapping = THREE.NoToneMapping; gl.setClearColor(0x05070c, 1);
   tmpM = new THREE.Matrix4(); tmpV = new THREE.Vector3(); tmpQ = new THREE.Quaternion(); tmpS = new THREE.Vector3(); tmpE = new THREE.Euler(); tmpC = new THREE.Color();
@@ -120,7 +121,8 @@ V.init = function (canvas, quality) {
   V.ring = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 48), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })); V.ring.visible = false; room.add(V.ring);
   V.ok = true; return true;
 };
-V.setQuality = function (q) { V.quality = q; V.auto = 0; V.scale = 1; V.slowT = 0; if (V.ok) V.resize(V.sw, V.sh); };
+var WEAK = (/CrOS/.test(navigator.userAgent) || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4); // small computers start lighter
+V.setQuality = function (q) { V.quality = q; V.auto = q === 'auto' && WEAK ? 1 : 0; V.scale = V.auto ? 0.75 : 1; V.slowT = 0; if (V.ok) V.resize(V.sw, V.sh); };
 V.low = function () { return V.quality === 'low' || V.auto > 1; };
 V.resize = function (w, h) {
   if (!V.ok) return; V.sw = w; V.sh = h;
@@ -129,7 +131,7 @@ V.resize = function (w, h) {
 };
 V.adapt = function (dt) {
   if (V.quality !== 'auto' || !V.ok) return;
-  V.slowT = clamp(V.slowT + (dt > 0.026 ? dt : -dt * 0.6), 0, 3);
+  V.slowT = clamp(V.slowT + (dt > 0.0205 ? dt : -dt * 0.6), 0, 3);
   if (V.slowT > 1.6 && V.auto < 3) { V.auto++; V.slowT = 0; V.scale = [1, 0.75, 0.6, 0.48][V.auto]; V.resize(V.sw, V.sh); }
 };
 
