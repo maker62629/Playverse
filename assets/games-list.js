@@ -66,7 +66,7 @@ window.GAMES = [
     genre: "Sandbox",
     image: "games/blockhaven/cover.jpg",
     clip: "games/blockhaven/clip.mp4",
-    description: "Dig down, build up and survive the night in an endless block world."
+    description: "Dig, build a home around your hearth, and hold it when the Hollow come at night. Your old worlds still load."
   },
   {
     title: "The Deep Earth Corporate Bunker",
@@ -265,6 +265,15 @@ window.GAMES = [
     image: "games/wiggle-wilds/cover.jpg",
     clip: "games/wiggle-wilds/clip.mp4",
     description: "Slither, snack, survive. Grow your snake on fruit, boost past rivals and top the leaderboard."
+  },
+  {
+    title: "Openlane",
+    folder: "openlane",
+    category: "Racing",
+    genre: "Traffic Racer",
+    image: "games/openlane/cover.jpg",
+    clip: "games/openlane/clip.mp4",
+    description: "Endless 3D highway driving. Pick a car and a setting, weave through five lanes of traffic and build a multiplier with close passes."
   },
   {
     title: "Offshore",
