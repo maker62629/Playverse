@@ -135,7 +135,7 @@ const V = (() => {
       const L = -1 + 2 * pad.l / W, R = 1 - 2 * pad.r / W, Tt = 1 - 2 * pad.t / H, Bb = -1 + 2 * pad.b / H; const ex = (x0 + x1) / 2 - (L + R) / 2, ey = (y0 + y1) / 2 - (Tt + Bb) / 2, k = d * Math.tan(cam.fov * Math.PI / 360); off[0] += ex * k * cam.aspect; off[1] -= ey * k / Math.sin(tilt); if (it === 5) return x1 - x0 <= R - L && y1 - y0 <= Tt - Bb; } };
     for (let i = 0; i < 16; i++) { off = [0, 0]; const m = (lo + hi) / 2; if (test(m)) hi = m; else lo = m; } off = [0, 0]; test(hi); camBase.copy(cam.position);
   }
-  const PR = [.75, 1, 1.5];
+  const PR = [.6, 1, 1.5];
   function resize() { W = innerWidth; H = innerHeight; ren.setPixelRatio(Math.min(devicePixelRatio || 1, PR[quality])); ren.setSize(W, H, false); if (board3) fit(); else { cam.aspect = W / H; cam.updateProjectionMatrix(); } }
   function setQuality(q) { q = clamp(q, 0, 2); if (q !== quality) { quality = q; resize(); } }
   const ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 1, 0), 0), v2 = new T.Vector2();
