@@ -267,6 +267,15 @@ window.GAMES = [
     description: "Slither, snack, survive. Grow your snake on fruit, boost past rivals and top the leaderboard."
   },
   {
+    title: "Openlane",
+    folder: "openlane",
+    category: "Racing",
+    genre: "Traffic Racer",
+    image: "games/openlane/cover.jpg",
+    clip: "games/openlane/clip.mp4",
+    description: "Endless 3D highway driving. Pick a car and a setting, weave through five lanes of traffic and build a multiplier with close passes."
+  },
+  {
     title: "Offshore",
     folder: "offshore",
     category: "Action",
