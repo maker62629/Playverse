@@ -296,7 +296,11 @@ function card(s, y, it) {
   return `${pic}<div class="body"><h2>${esc(it.name)}</h2><div class="tag">${esc(it.tag)}</div><p>${esc(it.text)}</p>${more}${step ? `<div class="acts">${step}</div>` : ''}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) { if ($('atlas').open) $('atlas').close(); nav(b.dataset.h); } });
-$('enter').onclick = () => nav('hub'); $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+const goMenu = () => { document.body.dataset.level = 'menu'; document.body.classList.add('menu'); history.replaceState(null, '', '#menu'); };
+$('enter').onclick = () => { if (!gl || calm.matches) { goMenu(); return; } anim.dir = 1; anim.go = true; warpU.a.value.set('#16306a').lerp(col('#bfe6ff'), .6); $('flash').style.background = 'radial-gradient(circle,#fff6e4,#16306a 75%)';
+  fly({ x: 9, y: -5, z: 6 }, 1.1, ease.i, () => { anim.go = false; view = { x: 9, y: -5, z: D * 1.7 }; goMenu(); fly({ x: 0, y: 0, z: D * .62 }, 2.2, ease.o); }); };
+$('classified').onclick = function () { this.querySelector('small').textContent = '🔒 a new section is being set up'; };
+if (location.hash === '#menu') { document.body.dataset.level = 'menu'; document.body.classList.add('menu'); } $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
 function step(d) { const y = SECTIONS[at.sec].systems; if (at.item) { const l = y[at.sys].items; if (at.sec !== 'hub') nav(l[(l.findIndex(i => i.id === at.item) + d + l.length) % l.length].hash); return; } const n = at.sys + d; if (y.length > 1 && y[n]) nav(y[n].hash); }
 
 const LISTS = ['games', 'calculator', 'formulas'];
@@ -343,9 +347,9 @@ function frame(dt) {
   const jump = tw && tw.done, target = jump ? tw.t : 0; anim.warp += ((anim.go ? target : 0) - anim.warp) * Math.min(1, dt * (anim.go ? 9 : 3.2)); if (calm.matches) anim.warp = 0;
   anim.flash = jump ? Math.pow(tw.t, 7) * .85 : anim.flash * Math.exp(-dt * 4.2); $('flash').style.opacity = anim.flash < .004 ? 0 : anim.flash.toFixed(3);
   warp.visible = anim.warp > .01; warpU.o.value = anim.warp * .9; warpU.t.value += dt * (anim.dir || 1) * (.3 + anim.warp * 1.6); warpU.len.value = 3 + anim.warp * 46;
-  cam.position.set(view.x, view.y, view.z); warp.position.copy(cam.position); back.position.set(view.x * .93, view.y * .93, view.z - Math.min(60, view.z * .25));
+  const mo = document.body.classList.contains('menu') ? 1 : 0; cam.position.set(view.x + Math.sin(now * .21) * 2.4 * mo, view.y + Math.cos(now * .17) * 1.6 * mo, view.z); warp.position.copy(cam.position); back.position.set(view.x * .93, view.y * .93, view.z - Math.min(60, view.z * .25));
   const ct = (time.value % 9) / 1.3; comet.material.uniforms.o.value = ct < 1 && slow ? Math.sin(ct * Math.PI) : 0; if (ct < 1) { const s = Math.floor(time.value / 9) % 2 ? 1 : -1; comet.position.set((ct - .5) * 260 * s, 110 - ct * 95, -500); comet.rotation.z = Math.atan2(-95, 260 * s); }
-  if (shown === 'galaxy') { galaxy.rotation.set(-1.02 + tiltY, 0, .32); galSpin.rotation.z = tiltX; }
+  if (shown === 'galaxy') { galaxy.rotation.set(-1.02 + tiltY, 0, .32 + (document.body.classList.contains('menu') ? now * .035 : 0)); galSpin.rotation.z = tiltX; }
   else { const B = built[shown];
     B.sys.forEach((Y, i) => { const near = Math.abs(Y.g.position.x - view.x) < B.gap * 1.05; Y.g.visible = near; const lab = near && !at.item && !jump && shown === at.sec && !(tw && tw.dur > 1.3 && tw.t < .3);
       if (near) { place(Y); for (const P of Y.planets) { if (drag === null || at.item !== P.it.id) { P.turn += P.vx; P.vx *= Math.exp(-dt * 2.2); } for (const f of P.live) f(time.value); } }
@@ -362,7 +366,7 @@ const syncCentres = () => { const B = built[shown]; if (B) for (const Y of B.sys
 addEventListener('hashchange', route); addEventListener('popstate', () => { if (!location.hash && at.sec !== 'galaxy') route(); });
 if (gl) {
   gl.setClearColor('#05060d'); buildGalaxy(); size(); show('galaxy'); addEventListener('resize', size); $('sky').addEventListener('webglcontextrestored', () => setTimeout(size));
-  const first = ROUTES[location.hash.slice(1)]; if (first && first.sec !== 'galaxy') { at = first; ui(first); show(first.sec); fixCentres(); view = aim(first); } else ui(at);
+  const first = ROUTES[location.hash.slice(1)]; if (first && first.sec !== 'galaxy') { at = first; ui(first); show(first.sec); fixCentres(); view = aim(first); } else { ui(at); if (location.hash === '#menu') { view = { x: 0, y: 0, z: D * .62 }; document.body.dataset.level = 'menu'; } }
   let last = 0, sum = 0, cnt = 0, seen = 0;
   const lite = () => { // too slow even at the lightest 3D: switch to the still picture
     if (!gl) return; gl.forceContextLoss(); gl.dispose(); gl = null; goLite(); tw = null; route(); };

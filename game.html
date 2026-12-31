@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game | Playverse</title>
+<meta name="theme-color" content="#05060d">
+<link rel="icon" type="image/png" href="assets/favicon.png?v=3">
+<link rel="stylesheet" href="assets/simple.css?v=2">
+<script data-goatcounter="https://maker62629.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<header class="top"><a class="logo" href="index.html">Playverse</a><a class="back" href="games.html">← All games</a></header>
+<main>
+  <div class="gp" id="gp"></div>
+</main>
+<footer>Playverse</footer>
+<script src="assets/games-list.js?v=9"></script>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const id=new URLSearchParams(location.search).get("g");
+const g=window.GAMES.find(x=>x.folder===id&&!x.soon);
+const el=document.getElementById("gp");
+if(!g){el.innerHTML='<h2>Game not found</h2><p>Try the <a href="games.html" style="color:var(--cyan)">games list</a>.</p>';}
+else{
+  document.title=g.title+" | Playverse";
+  const media=g.clip?`<video class="clip" src="${esc(g.clip)}" poster="${esc(g.image)}" autoplay muted loop playsinline preload="metadata"></video>`:`<img class="clip" src="${esc(g.image)}" alt="">`;
+  el.innerHTML=media+`<h2>${esc(g.title)}</h2><div class="tag">${esc(g.genre)}</div><p>${esc(g.description)}</p><a class="btn" href="games/${encodeURIComponent(g.folder)}/">Play</a>`;
+}
+</script>
+<script src="assets/stars.js?v=1"></script>
+</body>
+</html>

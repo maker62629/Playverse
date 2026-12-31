@@ -263,6 +263,7 @@ window.GAMES = [
     category: "Arcade",
     genre: "Snake Arena",
     image: "games/wiggle-wilds/cover.jpg",
+    clip: "games/wiggle-wilds/clip.mp4",
     description: "Slither, snack, survive. Grow your snake on fruit, boost past rivals and top the leaderboard."
   },
   {
@@ -289,6 +290,7 @@ window.GAMES = [
     category: "Racing",
     genre: "Drift Racing",
     image: "games/momiji-pass/cover.jpg",
+    clip: "games/momiji-pass/clip.mp4",
     description: "Drift a mountain pass in autumn. Chain slides through hairpins, chase rivals and race lap after lap, or take a free drive."
   },
   {
@@ -297,6 +299,7 @@ window.GAMES = [
     category: "Racing",
     genre: "Rally Racing",
     image: "games/frostline-rally/cover.jpg",
+    clip: "games/frostline-rally/clip.mp4",
     description: "Snow rally in an orange 80s rally car against three rivals on forest stages with jumps, hairpins and a frozen lake, with co-driver pace notes."
   },
   {
@@ -305,6 +308,7 @@ window.GAMES = [
     category: "Adventure",
     genre: "Fishing",
     image: "games/lupine-lake/cover.jpg",
+    clip: "games/lupine-lake/clip.mp4",
     description: "Cast a line on a quiet mountain lake at golden hour. Catch fish, upgrade your rod and lures, and fill your journal."
   }
 ];

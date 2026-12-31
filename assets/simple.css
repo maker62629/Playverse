@@ -1,0 +1,85 @@
+@import url("fonts/fonts.css?v=1");
+:root{--bg:#05060d;--panel:#0d1122;--line:#ffffff26;--text:#f3f1ea;--muted:#aab2c8;--cyan:#8fdcff;--sun:#fff3d6;--display:Unbounded,Figtree,system-ui,sans-serif;--radius:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
+a{color:inherit;text-decoration:none}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;max-width:1100px;margin:0 auto;padding:16px 20px}
+.top .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:600}
+.top .logo img{width:34px;height:34px}
+.top .back{margin-left:auto;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:7px 16px}
+.top .back:hover{color:var(--text);border-color:var(--cyan)}
+main{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:10px 20px 60px}
+h1,h2{font-family:var(--display);font-weight:600}
+h2{font-size:1.7rem}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 20px}
+.bar h2{margin-right:auto}
+.bar input{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:9px 16px;font:inherit;min-width:200px}
+.btn{display:inline-block;font:inherit;font-weight:700;border:0;border-radius:99px;padding:11px 22px;background:var(--sun);color:#0a0d1a;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.tile{display:block;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .15s,border-color .15s}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);border-color:var(--cyan)}
+.tile .pic{aspect-ratio:16/10;background:#000 center/cover}
+.tile .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.tile.shot .pic img{object-fit:contain;image-rendering:pixelated}
+.tile b{display:block;padding:10px 12px 12px;font-weight:600}
+.empty{color:var(--muted);grid-column:1/-1}
+/* home */
+.home{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(#05060d99,#05060dcc),url(space/galaxy-still.jpg) center/cover}
+.home h1{font-size:clamp(2.6rem,10vw,6rem);letter-spacing:.02em}
+.home img.mark{width:96px;height:96px;margin-bottom:14px}
+.home .menu{display:none;flex-direction:column;gap:14px;width:min(420px,100%)}
+.home.in .menu{display:flex}.home.in #enter{display:none}.home.in h1{font-size:clamp(2rem,7vw,3.4rem);margin-bottom:26px}
+#enter{margin-top:28px;font-size:1.2rem;padding:14px 44px}
+.menu a,.menu button{display:block;font:inherit;font-size:1.25rem;font-weight:600;color:var(--text);background:#0d1122cc;border:1px solid var(--line);border-radius:var(--radius);padding:20px;cursor:pointer;text-align:center}
+.menu a:hover,.menu button:hover{border-color:var(--cyan);background:#171d36cc}
+.menu small{display:block;font-size:.8rem;font-weight:400;color:var(--muted)}
+/* game page */
+.gp{max-width:760px;margin:0 auto}
+.gp .clip{width:100%;aspect-ratio:16/10;background:#000;border:1px solid var(--line);border-radius:var(--radius);display:block;object-fit:cover}
+.gp h2{margin:20px 0 4px}
+.gp .tag{color:var(--cyan);font-size:.9rem}
+.gp p{color:var(--muted);margin:10px 0 22px;font-size:1.05rem}
+.gp .btn{font-size:1.2rem;padding:14px 48px}
+footer{position:relative;z-index:2;text-align:center;color:var(--muted);padding:20px;font-size:.85rem}
+.req-dlg {
+  margin: auto; width: min(92vw, 520px); padding: 0; border: 1px solid var(--line); border-left: 3px solid var(--green);
+  border-radius: var(--radius); background: var(--panel); color: var(--text);
+  box-shadow: 0 0 40px rgba(43,196,255,0.25);
+}
+.req-dlg::backdrop { background: rgba(0,0,0,0.75); }
+.req-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 24px 6px; }
+.req-head h2 { font-size: 1.5rem; margin-top: 4px; }
+.req-x { background: none; border: 0; color: var(--muted); font-size: 1.8rem; line-height: 1; cursor: pointer; }
+.req-x:hover { color: var(--cyan); }
+#reqForm { display: flex; flex-direction: column; gap: 14px; padding: 12px 24px 6px; }
+#reqForm label { display: flex; flex-direction: column; gap: 6px; font-family: var(--mono); font-size: 0.8rem; color: var(--muted);   }
+#reqForm label span { color: var(--magenta); }
+#reqForm label em { text-transform: none; font-style: normal; opacity: 0.7; }
+#reqForm input, #reqForm select, #reqForm textarea {
+  background: #000; border: 1px solid var(--line); color: var(--text); border-radius: var(--radius);
+  padding: 10px 12px; font: 0.95rem var(--mono); text-transform: none; letter-spacing: 0; resize: vertical;
+}
+#reqForm input:focus, #reqForm select:focus, #reqForm textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan-glow); }
+.req-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.req-send { align-self: flex-start; background: rgba(0,0,0,0.85); cursor: pointer; font-size: 0.95rem; }
+.req-send:disabled { opacity: 0.6; cursor: wait; }
+.req-msg { font-family: var(--mono); font-size: 0.9rem; padding: 6px 24px 22px; min-height: 1em; }
+.req-msg.good{color:var(--sun)}.req-msg.bad{color:#ff9ab4}
+.section-label{color:var(--muted);font-size:.8rem}
+.btn.req-send{align-self:flex-start}
+.btn.req-send{background:var(--sun);color:#0a0d1a}
+/* motion */
+#stars{animation:drift 70s ease-in-out infinite alternate;transform-origin:50% 50%}
+@keyframes drift{from{transform:scale(1.08) translate3d(-1.5%,-1%,0) rotate(-1deg)}to{transform:scale(1.18) translate3d(1.5%,1%,0) rotate(1deg)}}
+main,.top{animation:pgIn .7s cubic-bezier(.2,.9,.2,1) both}
+@keyframes pgIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.tile{animation:tIn .6s cubic-bezier(.2,.9,.2,1) both}
+@keyframes tIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+.tile .pic img{transition:transform .5s}.tile:hover .pic img{transform:scale(1.07)}
+.gp .clip{animation:tIn .8s .1s cubic-bezier(.2,.9,.2,1) both}
+.btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 0 28px #ffe9b855}
+.btn{transition:transform .2s,box-shadow .2s}
+@media (prefers-reduced-motion:reduce){#stars,main,.top,.tile,.gp .clip{animation:none}}

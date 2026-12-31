@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#05060d">
 <link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/fonts.css?v=1">
-<link rel="stylesheet" href="assets/space/style.css?v=4">
+<link rel="stylesheet" href="assets/space/style.css?v=5">
 <script data-goatcounter="https://maker62629.goatcounter.com/count" data-goatcounter-settings='{"no_onload":false}' async src="//gc.zgo.at/count.js"></script>
 <script>
 /* The home page moves between sections with the URL hash, so count each section as its own page view. */
@@ -24,7 +24,6 @@ addEventListener("hashchange",function(){if(window.goatcounter&&window.goatcount
 
 <header>
   <button id="back" type="button" aria-label="Go back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg><span></span></button>
-  <img id="mark" src="assets/logo.png?v=4" alt="Playverse logo">
   <div id="where" aria-live="polite"><b></b><span></span></div>
   <button id="find" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><span>Find</span></button>
 </header>
@@ -33,6 +32,13 @@ addEventListener("hashchange",function(){if(window.goatcounter&&window.goatcount
   <h1>Playverse</h1>
   <button id="enter" type="button">Enter</button>
 </section>
+
+<nav id="menu" aria-label="Sections">
+  <a href="games.html" style="--i:0">Games</a>
+  <a href="calc-games.html" style="--i:1">Calculator Games</a>
+  <a href="evo-formulas.html" style="--i:2">Evo Formulas</a>
+  <button type="button" id="classified" style="--i:3">Classified <small>🔒 redacted</small></button>
+</nav>
 
 <nav id="dock" aria-label="Star systems">
   <button id="prev" type="button" aria-label="Previous system"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
@@ -50,14 +56,14 @@ addEventListener("hashchange",function(){if(window.goatcounter&&window.goatcount
 <div id="flash" aria-hidden="true"></div>
 
 <noscript><p class="nojs"><a href="games.html">Games</a><a href="calc-games.html">Calculator Games</a></p></noscript>
-<script defer src="assets/games-list.js?v=7"></script>
+<script defer src="assets/games-list.js?v=9"></script>
 <script defer src="assets/calc-catalog.js?v=3"></script>
 <script defer src="assets/formulas-list.js?v=1"></script>
 <script defer src="assets/space/data.js?v=2"></script>
 <script defer src="assets/space/looks.js?v=2"></script>
 <script defer src="assets/space/shaders.js?v=2"></script>
 <script defer src="assets/vendor/three.min.js"></script>
-<script defer src="assets/space/app.js?v=4"></script>
+<script defer src="assets/space/app.js?v=5"></script>
 <script defer src="assets/copylink.js?v=1"></script>
 
 </body>
