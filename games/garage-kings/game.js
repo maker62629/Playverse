@@ -30,15 +30,16 @@ const Sound = {
 
 /* ================= Renderer ================= */
 let renderer = null;
+const weak = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 8) <= 4; // small school laptops start in light mode
 const canvas = $('#gl');
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 1.5, powerPreference: 'high-performance' }); }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !weak && (window.devicePixelRatio || 1) < 1.5, powerPreference: 'high-performance' }); }
 catch (e) { $('#title').innerHTML = '<h2>3D graphics are off</h2><p>This game needs WebGL. Try turning on hardware acceleration in your browser settings, or use another browser.</p>'; throw e; }
-let PR = Math.min(window.devicePixelRatio || 1, 1.5); const prMax = PR;
+let PR = Math.min(window.devicePixelRatio || 1, weak ? 1 : 1.5); const prMax = PR;
 let hubCam = new THREE.PerspectiveCamera(36, 1, .1, 120);
 function resize() { renderer.setPixelRatio(PR); renderer.setSize(innerWidth, innerHeight, false); for (const c of [hubCam, raceCam]) if (c) { c.aspect = innerWidth / innerHeight; c.updateProjectionMatrix(); } }
 addEventListener('resize', resize);
 const perf = { t: 0, n: 0, good: 0 };
-function watchFps(ms) { if (document.hidden || ms > 300) return; perf.t += ms; if (++perf.n < 45) return; const a = perf.t / perf.n; perf.t = perf.n = 0; if (a > 23 && PR > .5) { PR = Math.max(.5, PR - .25); perf.good = 0; resize(); } else if (a < 17.5 && PR < prMax && ++perf.good > 8) { PR = Math.min(prMax, PR + .25); perf.good = -20; resize(); } }
+function watchFps(ms) { if (document.hidden || ms > 300) return; perf.t += ms; if (++perf.n < 45) return; const a = perf.t / perf.n; perf.t = perf.n = 0; if (a > 23 && haze > .5) haze = Math.max(.5, haze - .2); if (a > 23 && PR > .5) { PR = Math.max(.5, PR - .25); perf.good = 0; resize(); } else if (a < 17.5 && PR < prMax && ++perf.good > 8) { PR = Math.min(prMax, PR + .25); perf.good = -20; resize(); } }
 
 /* ================= Garage room ================= */
 let hubScene, hubCar = null, hubTurn = .7, lift = null, drag = null, spin = true, camPos = new THREE.Vector3(6, 2, 7), camAt = new THREE.Vector3(0, .6, 0), camWant = null;

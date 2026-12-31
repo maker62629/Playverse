@@ -201,7 +201,7 @@ const ZONES = [
  {name:'Frostbite Pass', rule:'Ice: less grip and slow braking', ice:true, amb:'snow', fav:{kicker:1.5,cliffDrop:1.4,bigDrop:1.5,pendulum:1.2}, tip:'Ice! Less grip, brake early',
   pal:{sky:['#081430','#14305c','#3c6d9c','#0d1a35'],star:0.8,far:'#2b4a74',mid:'#1a3154',ground:'#172840',band:'#2c4566',band2:'#78a9d2',lip:'#eef8ff',dust:'#dcecff',moon:'#eaf5ff',glow:'190,225,255',lamp:'160,220,255',crater:true,ambC:'#ffffff'}},
  {name:'Neon Yard', rule:'New: laser gates and portals', amb:'sparks', fav:{laser:2.2,laserPair:1.5,portalWall:1.6,portalPit:1.6}, intro:['laser','portalWall'],
-  pal:{sky:['#05030c','#150a26','#2c0f3d','#08040f'],star:0.5,far:'#1c1032',mid:'#110822',ground:'#0f0919',band:'#26133c',band2:'#86209a',lip:'#ff47d6',dust:'#b04ad0',moon:'#2fd6ff',glow:'47,214,255',lamp:'255,71,214',crater:false,ambC:'#ff47d6'}},
+  pal:{sky:['#05030c','#150a26','#2c0f3d','#08040f'],star:0.5,far:'#1c1032',mid:'#110822',ground:'#21123a',band:'#34195a',band2:'#86209a',lip:'#ff47d6',dust:'#b04ad0',moon:'#2fd6ff',glow:'47,214,255',lamp:'255,71,214',crater:false,ambC:'#ff47d6'}},
  {name:'Jungle Ruins', rule:'New: updraft fans', amb:'spores', fav:{fanLift:2.2,fanSpikes:1.8,pendulum:1.4,crumbleBridge:1.3}, intro:['fanLift','fanSpikes'],
   pal:{sky:['#06140f','#0f2b20','#2d4a2a','#0b1a12'],star:0.35,far:'#1d3a26',mid:'#12271a',ground:'#1a2416',band:'#2c3b22',band2:'#5d7a2a',lip:'#d6f05a',dust:'#8c9a5a',moon:'#e9f7b0',glow:'220,240,150',lamp:'190,255,120',crater:false,ambC:'#d6f05a'}},
  {name:'Harbor Docks', rule:'Girders, swinging cargo and crumbling piers', amb:'rain', fav:{girderPair:2,girderStairs:2,girderSaw:2,girderSingle:2,crumbleBridge:2,crumbleStairs:2,pendulum:1.6,pendulumPair:1.4},

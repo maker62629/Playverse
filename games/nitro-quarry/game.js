@@ -31,12 +31,13 @@ const curBike=()=>BIKES.find(b=>b.id===save.bike)||BIKES[0];
 /* ================= Renderer ================= */
 const cv=$('#cv');
 let gl;
-try{ gl=new T.WebGLRenderer({canvas:cv,antialias:(window.devicePixelRatio||1)<1.5,powerPreference:'high-performance'}); }
+const weak=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||8)<=4; // small school laptops start in light mode
+try{ gl=new T.WebGLRenderer({canvas:cv,antialias:!weak&&(window.devicePixelRatio||1)<1.5,powerPreference:'high-performance'}); }
 catch(e){ document.body.insertAdjacentHTML('beforeend','<section class="scr mid solid"><div class="pan"><h2>3D graphics are off</h2><p>This game needs WebGL. Try turning on hardware acceleration in your browser settings, or use another browser.</p></div></section>'); return; }
 const scene=new T.Scene(), cam=new T.PerspectiveCamera(38,1,.5,220);
 scene.fog=new T.Fog(0x222244,24,110);
 const hemi=new T.HemisphereLight(0xffffff,0x443355,.75), sun=new T.DirectionalLight(0xffffff,.8); sun.position.set(-6,12,9); scene.add(hemi,sun);
-let PR=Math.min(window.devicePixelRatio||1,1.5), prMax=PR;
+let PR=Math.min(window.devicePixelRatio||1,weak?1:1.5), prMax=PR;
 function resize(){ gl.setPixelRatio(PR); gl.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize',resize);
 // drops resolution on slow machines and raises it again when there is room
@@ -121,9 +122,9 @@ const PROPS=[
 const X=x=>x*U, Y=y=>-y*U;
 function buildTrack(){
   const L=N.LV, P=N.PAL, z=curZone; drop(world); world=new T.Group(); scene.add(world); dyn=[];
-  const cg=col(P.ground,.2,P.dust), cb=col(P.band,.22,P.dust), cb2=col(P.band2), cl=col(P.lip), ct=col(P.ground,.42,P.dust), cd=col(P.ground,.6), ck=col(P.ground,.92), cr=col(P.band,.25,P.dust);
+  const cg=col(P.ground,.2,P.dust), cb=col(P.band,.22,P.dust), cb2=col(P.band2), cl=col(P.lip), ct=col(P.ground,.42,P.dust), cd=col(P.band,.3), ck=col(P.band,.48), cr=col(P.band,.25,P.dust);
   let bot=-Infinity; for(const p of L.polys) for(const q of p.pts) if(q[1]<4100) bot=Math.max(bot,q[1]); bot+=1100;
-  const layers=[[0,cl],[5,cg],[34,cb],[80,cg],[150,cb2],[185,cb],[330,cd],[1e5,ck]];
+  const layers=[[0,cl],[5,cg],[34,cb],[80,cg],[150,cb2],[185,cb],[330,cd],[620,cb],[700,cd],[1e5,ck]];
   let M=new Mesher(), G=new Mesher(), chunkX=-1e9;
   const flush=()=>{ if(M.p.length) world.add(M.mesh(LIT2)); if(G.p.length) world.add(G.mesh(GLOW)); M=new Mesher(); G=new Mesher(); };
   for(const p of L.polys){
