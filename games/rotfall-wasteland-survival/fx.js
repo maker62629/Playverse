@@ -76,7 +76,7 @@ const FX = {
       for (let k = 0; k < 2; k++) for (let c = 0; c < 3; c++) this.trCol[i * 6 + k * 3 + c] = this.trBase[i * 3 + c] * t * (k ? 1 : 0.35);
     }
     this.tracers.geometry.attributes.position.needsUpdate = true; this.tracers.geometry.attributes.color.needsUpdate = true;
-    if (this.flashT > 0) { this.flashT -= dt; this.flashL.intensity = Math.max(0, this.flashT / 0.06) * 14; } else this.flashL.intensity = 0;
+    if (this.flashT > 0) { this.flashT -= dt; this.flashL.intensity = Math.max(0, this.flashT / 0.06) * 8; } else this.flashL.intensity = 0;
     for (const e of this.expL) if (e.t > 0) { e.t -= dt; e.L.intensity = Math.max(0, e.t / 0.5) ** 2 * 90; }
     for (const d of this.decals) if (d.visible && d.userData.fade) { d.userData.fade -= dt; if (d.userData.fade < 0) d.visible = false; }
     this.shake = Math.max(0, this.shake - dt * 2.5);
@@ -98,8 +98,8 @@ const FX = {
   },
   muzzle(x, y, z, dx, dy, dz, big = 1) {
     this.flashL.position.set(x, y, z); this.flashT = 0.06; this.flashL.color.setHex(0xffb060);
-    for (let i = 0; i < 5 * big; i++) { const s = rand(2, 9); this.add.emit(x, y, z, dx * s + rand(-1, 1), dy * s + rand(-1, 1), dz * s + rand(-1, 1), rand(0.04, 0.09), rand(0.08, 0.18) * big, 1, rand(0.55, 0.8), 0.25, 1, 0, 8); }
-    for (let i = 0; i < 2 * big; i++) this.norm.emit(x, y, z, dx * 1.5 + rand(-0.3, 0.3), dy * 1.5 + rand(0, 0.5), dz * 1.5 + rand(-0.3, 0.3), rand(0.4, 0.8), 0.12, 0.6, 0.58, 0.55, 0.25, -0.4, 2, 3);
+    for (let i = 0; i < 5 * big; i++) { const s = rand(2, 9); this.add.emit(x, y, z, dx * s + rand(-1, 1), dy * s + rand(-1, 1), dz * s + rand(-1, 1), rand(0.04, 0.09), rand(0.04, 0.1) * big, 1, rand(0.55, 0.8), 0.25, 1, 0, 8); }
+    for (let i = 0; i < 2 * big; i++) this.norm.emit(x, y, z, dx * 1.5 + rand(-0.3, 0.3), dy * 1.5 + rand(0, 0.5), dz * 1.5 + rand(-0.3, 0.3), rand(0.25, 0.45), 0.07, 0.6, 0.58, 0.55, 0.12, -0.4, 2, 1.6);
   },
   blood(x, y, z, nx, nz, amount = 1, col = [0.45, 0.03, 0.02]) {
     for (let i = 0; i < 10 * amount; i++) { const s = rand(1, 5); this.norm.emit(x, y, z, nx * s + rand(-2, 2), rand(0.5, 4), nz * s + rand(-2, 2), rand(0.35, 0.8), rand(0.05, 0.13), col[0] * rand(0.8, 1.3), col[1], col[2], 0.95, 12, 1); }
@@ -109,7 +109,7 @@ const FX = {
     for (let i = 0; i < 7; i++) { const s = rand(2, 7); this.add.emit(x, y, z, nx * s + rand(-3, 3), ny * s + rand(-1, 3), nz * s + rand(-3, 3), rand(0.1, 0.3), rand(0.03, 0.06), 1, 0.75, 0.35, 1, 12, 1); }
     for (let i = 0; i < 3; i++) this.norm.emit(x, y, z, nx + rand(-0.5, 0.5), rand(0.2, 1), nz + rand(-0.5, 0.5), rand(0.5, 1), rand(0.15, 0.3), 0.5, 0.46, 0.4, 0.45, -0.2, 2, 2.5);
   },
-  dust(x, y, z, n = 6, col = [0.45, 0.4, 0.33]) { for (let i = 0; i < n; i++) this.norm.emit(x + rand(-0.3, 0.3), y, z + rand(-0.3, 0.3), rand(-1, 1), rand(0.3, 1.5), rand(-1, 1), rand(0.6, 1.2), rand(0.3, 0.6), col[0], col[1], col[2], 0.45, -0.1, 1.5, 2); },
+  dust(x, y, z, n = 6, col = [0.45, 0.4, 0.33]) { for (let i = 0; i < n; i++) this.norm.emit(x + rand(-0.3, 0.3), y, z + rand(-0.3, 0.3), rand(-1, 1), rand(0.3, 1.5), rand(-1, 1), rand(0.6, 1.2), rand(0.3, 0.6), col[0], col[1], col[2], 0.28, -0.1, 1.5, 1.6); },
   fire(x, y, z, scale = 1) {
     this.add.emit(x + rand(-0.15, 0.15) * scale, y, z + rand(-0.15, 0.15) * scale, rand(-0.3, 0.3), rand(1.2, 2.4) * scale, rand(-0.3, 0.3), rand(0.3, 0.6), rand(0.25, 0.45) * scale, 1, rand(0.35, 0.6), 0.1, 0.85, -1, 1, -0.6);
     if (Math.random() < 0.3) this.norm.emit(x, y + 0.6 * scale, z, rand(-0.3, 0.3), rand(1, 2), rand(-0.3, 0.3), rand(1, 1.8), 0.4 * scale, 0.12, 0.1, 0.09, 0.35, -0.3, 0.5, 3);

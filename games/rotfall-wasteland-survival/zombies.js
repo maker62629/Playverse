@@ -63,7 +63,7 @@ function zMaterial() {
     sh.vertexShader = 'attribute float mid; uniform vec3 pal[14]; uniform vec3 emi[14]; varying vec3 vPal; varying vec3 vEmi; varying vec3 vVP;\n' + sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n int mi = int(mid + 0.5); vPal = pal[mi]; vEmi = emi[mi]; vVP = -mvPosition.xyz;');
     sh.fragmentShader = 'uniform float flash, burn; uniform vec3 rim; varying vec3 vPal; varying vec3 vEmi; varying vec3 vVP;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vPal * 1.2;')
-      .replace('#include <opaque_fragment>', ' float rf = pow(1.0 - clamp(dot(normalize(vVP), normalize(vNormal)), 0.0, 1.0), 2.4); outgoingLight += rim * rf * 0.4 + vEmi + vec3(1.0, 0.32, 0.05) * burn * (0.25 + rf); outgoingLight = mix(outgoingLight, vec3(1.0, 0.93, 0.85), flash);\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', ' float rf = pow(1.0 - clamp(dot(normalize(vVP), normalize(vNormal)), 0.0, 1.0), 2.4); outgoingLight += rim * rf * 0.4 + vEmi + vec3(1.0, 0.32, 0.05) * burn * (0.25 + rf); outgoingLight = mix(outgoingLight, vec3(1.0, 0.72, 0.5), flash);\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'rot-zombie';
   return m;
@@ -250,7 +250,7 @@ const Z = {
       const z = this.list[i];
       if (!z.alive) { this.updateDead(z, dt, i); continue; }
       z.t += dt; z.atkCd -= dt; z.specCd -= dt; z.spec2 -= dt; z.spec3 -= dt; z.groanT -= dt;
-      if (z.flashT > 0) { z.flashT -= dt; z.U.flash.value = z.flashT > 0 ? 0.55 : 0; }
+      if (z.flashT > 0) { z.flashT -= dt; z.U.flash.value = z.flashT > 0 ? 0.26 : 0; }
       z.U.burn.value = z.burn > 0 ? 0.8 : 0;
       if (z.burn > 0) { z.burn -= dt; if (Math.random() < 0.6) FX.fire(z.x + rand(-0.2, 0.2) * z.s, rand(0.5, 1.5) * z.s, z.z + rand(-0.2, 0.2) * z.s, 0.8 * Math.min(2, z.s)); const r = this.damage(z, (z.boss ? 15 : 30) * dt * G.dmgMul(), { kind: 'burn', silent: true }); if (r.killed) { continue; } }
       if (z.groanT < 0 && groanBudget > 0) { z.groanT = rand(3, 8); groanBudget--; if (z.type === 'runner') Audio.screech(z.x, z.z); else Audio.groan(z.x, z.z, z.type === 'crawler' ? 1.6 : 1 / Math.sqrt(z.s), z.boss || z.type === 'brute'); }

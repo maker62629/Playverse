@@ -67,7 +67,7 @@ const View = {
     this.throwT = Math.max(0, this.throwT - dt);
     vm.g.position.set(px, py, pz); vm.g.rotation.set(rx, ry, rz);
     // flash
-    this.flashT -= dt; const fo = this.flashT > 0 ? 1 : 0; vm.flash.material.opacity = fo; vm.star.material.opacity = fo * 0.8; vmFlashLight.intensity = damp(vmFlashLight.intensity, 0, 25, dt);
+    this.flashT -= dt; const fo = this.flashT > 0 ? 0.6 : 0; vm.flash.material.opacity = fo; vm.star.material.opacity = fo * 0.8; vmFlashLight.intensity = damp(vmFlashLight.intensity, 0, 25, dt);
     vmFlashLight.position.set(px, py + 0.05, pz - 0.5);
     if (d && d.kind === 'flame' && vm.info.pilot) vm.info.pilot.scale.setScalar(0.025 + Math.random() * 0.01 + (P.flaming ? 0.02 : 0));
     if (vm.info.orb) { const c = (Player.cur().mag > 0 ? 1 : 0.2); vm.info.orb.scale.setScalar(0.06 * (0.85 + Math.random() * 0.25 * c)); }
