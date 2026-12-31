@@ -48,7 +48,7 @@ window.GAMES = [
     genre: "Idle",
     image: "games/tiny-fishing/cover.jpg",
     clip: "games/tiny-fishing/clip.mp4",
-    description: "Cast deep, reel in fish on the way up, and upgrade your line, hooks and earnings."
+    description: "Cast past jellyfish and mines, scoop up fish on the way back and tap them out of the air for cash. Five seas, 40 fish and a legend to fight in each."
   },
   {
     title: "Garage Kings",
@@ -165,7 +165,7 @@ window.GAMES = [
     genre: "Simulator",
     image: "games/contraband-empire/cover.jpg",
     clip: "games/contraband-empire/clip.mp4",
-    description: "Trading tycoon: buy low, sell high across six districts and grow from a backpack to an empire. All goods are fictional."
+    description: "Drive a neon city at night, buy low, sell high and lose the patrols. Win over six districts and ram their bosses off the road."
   },
   {
     title: "Cipher Deck",
@@ -246,7 +246,7 @@ window.GAMES = [
     genre: "Idle Tycoon",
     image: "games/orbital-fortune/cover.jpg",
     clip: "games/orbital-fortune/clip.mp4",
-    description: "Space idle tycoon. Buy generators, collect pets and rebirth through three prestige layers."
+    description: "Fill the sky with satellites and sweep your beam across them to chain payouts. Collect an animal crew, chase off saucers and warp from world to world."
   },
   {
     title: "Rotfall: Wasteland Survival",
