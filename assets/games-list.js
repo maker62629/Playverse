@@ -147,7 +147,7 @@ window.GAMES = [
     genre: "Strategy",
     image: "games/circuit-siege/cover.jpg",
     clip: "games/circuit-siege/clip.mp4",
-    description: "Tower defense on a circuit board. Build turrets beside the trace and stop viruses reaching your CPU core."
+    description: "Tower defense on a 3D circuit board. Link parts together, flip the track switches and stop viruses reaching your CPU."
   },
   {
     title: "Overclocked",
@@ -174,7 +174,7 @@ window.GAMES = [
     genre: "Card",
     image: "games/cipher-deck/cover.jpg",
     clip: "games/cipher-deck/clip.mp4",
-    description: "Roguelike deckbuilder. Hack your way up a branching map, play cards, collect implants and beat the bosses."
+    description: "A deckbuilder where every card is also a key. Play them in the right order to crack each enemy's code and breach the system."
   },
   {
     title: "Pulse Runner",
@@ -210,7 +210,7 @@ window.GAMES = [
     genre: "Strategy",
     image: "games/scrapforge-arena/cover.jpg",
     clip: "games/scrapforge-arena/clip.mp4",
-    description: "Build a battle bot from scrap, then watch it fight in the arena. League, garage, shop and 2-player duels."
+    description: "Build a 3D battle bot, drive it into the arena, and keep a part you tear off the loser. League, endless rumble and 2 players."
   },
   {
     title: "Vault Pinball",
