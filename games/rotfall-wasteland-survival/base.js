@@ -69,7 +69,7 @@ const Base = {
     this.core = { core: true, x: best.x, z: best.z, y: 0, vx: 0, vz: 0, hp, max: hp, g, orb, L, name: 'Generator', x0: best.x - 1.35, x1: best.x + 1.35, z0: best.z - 1.35, z1: best.z + 1.35, hitT: 0 };
     this.core.box = addCollider(this.core.x0, this.core.x1, this.core.z0, this.core.z1, 0, 2.6, { cover: true });
     // the player starts beside the generator, facing it
-    const P = G.player; P.x = best.x; P.z = best.z + 4; const p = { x: P.x, z: P.z }; collideCircle(p, 0.5); P.x = p.x; P.z = p.z; P.yaw = 0;
+    const P = G.player; P.x = best.x + 2.6; P.z = best.z + 5.5; const p = { x: P.x, z: P.z }; collideCircle(p, 0.5); P.x = p.x; P.z = p.z; P.yaw = 0.05;
     for (let z = this.core.z0; z <= this.core.z1; z += 0.45) for (let x = this.core.x0; x <= this.core.x1; x += 0.45) n.blocked[navCell(x, z)] = 1;
     document.body.classList.add('holdout'); this.drops(3); this.bar();
   },
