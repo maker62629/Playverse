@@ -21,7 +21,7 @@ window.GAMES = [
     genre: "Racing",
     image: "games/nitro-quarry/cover.jpg",
     clip: "games/nitro-quarry/clip.mp4",
-    description: "Stunt bike trials: 200 tracks across 10 zones. Flip, dodge saws and lasers, beat 3-star times."
+    description: "3D stunt bike trials: 200 tracks across 10 zones. Flip for nitro, dodge saws and lasers, beat 3-star times."
   },
   {
     title: "Powder Dash",
@@ -57,7 +57,7 @@ window.GAMES = [
     genre: "Racing",
     image: "games/garage-kings/cover.jpg",
     clip: "games/garage-kings/clip.mp4",
-    description: "Start with a tired old car, fix customers' rides, bolt on upgrades and race up to X class."
+    description: "Fix customers' cars, build your own, then race 8 tracks, drift, hit the drag strip and beat all 6 Kings."
   },
   {
     title: "Blockhaven",
@@ -201,7 +201,7 @@ window.GAMES = [
     genre: "3D",
     image: "games/skyline-drone/cover.jpg",
     clip: "games/skyline-drone/clip.mp4",
-    description: "Fly a delivery drone through a 3D neon city. Take jobs, race through rings, and upgrade your drone."
+    description: "Fly a cargo drone around an open 3D city. Deliver parcels, dodge police drones and win 12 ring races."
   },
   {
     title: "Scrapforge Arena",
