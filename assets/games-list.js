@@ -21,7 +21,7 @@ window.GAMES = [
     genre: "Racing",
     image: "games/nitro-quarry/cover.jpg",
     clip: "games/nitro-quarry/clip.mp4",
-    description: "Stunt bike trials: 200 tracks across 10 zones. Flip, dodge saws and lasers, beat 3-star times."
+    description: "3D stunt bike trials: 200 tracks across 10 zones. Flip for nitro, dodge saws and lasers, beat 3-star times."
   },
   {
     title: "Powder Dash",
@@ -48,7 +48,7 @@ window.GAMES = [
     genre: "Idle",
     image: "games/tiny-fishing/cover.jpg",
     clip: "games/tiny-fishing/clip.mp4",
-    description: "Cast deep, reel in fish on the way up, and upgrade your line, hooks and earnings."
+    description: "Cast past jellyfish and mines, scoop up fish on the way back and tap them out of the air for cash. Five seas, 40 fish and a legend to fight in each."
   },
   {
     title: "Garage Kings",
@@ -57,7 +57,7 @@ window.GAMES = [
     genre: "Racing",
     image: "games/garage-kings/cover.jpg",
     clip: "games/garage-kings/clip.mp4",
-    description: "Start with a tired old car, fix customers' rides, bolt on upgrades and race up to X class."
+    description: "Fix customers' cars, build your own, then race 8 tracks, drift, hit the drag strip and beat all 6 Kings."
   },
   {
     title: "Blockhaven",
@@ -66,7 +66,7 @@ window.GAMES = [
     genre: "Sandbox",
     image: "games/blockhaven/cover.jpg",
     clip: "games/blockhaven/clip.mp4",
-    description: "Dig down, build up and survive the night in an endless block world."
+    description: "Dig, build a home around your hearth, and hold it when the Hollow come at night. Your old worlds still load."
   },
   {
     title: "The Deep Earth Corporate Bunker",
@@ -147,7 +147,7 @@ window.GAMES = [
     genre: "Strategy",
     image: "games/circuit-siege/cover.jpg",
     clip: "games/circuit-siege/clip.mp4",
-    description: "Tower defense on a circuit board. Build turrets beside the trace and stop viruses reaching your CPU core."
+    description: "Tower defense on a 3D circuit board. Link parts together, flip the track switches and stop viruses reaching your CPU."
   },
   {
     title: "Overclocked",
@@ -165,7 +165,7 @@ window.GAMES = [
     genre: "Simulator",
     image: "games/contraband-empire/cover.jpg",
     clip: "games/contraband-empire/clip.mp4",
-    description: "Trading tycoon: buy low, sell high across six districts and grow from a backpack to an empire. All goods are fictional."
+    description: "Drive a neon city at night, buy low, sell high and lose the patrols. Win over six districts and ram their bosses off the road."
   },
   {
     title: "Cipher Deck",
@@ -174,7 +174,7 @@ window.GAMES = [
     genre: "Card",
     image: "games/cipher-deck/cover.jpg",
     clip: "games/cipher-deck/clip.mp4",
-    description: "Roguelike deckbuilder. Hack your way up a branching map, play cards, collect implants and beat the bosses."
+    description: "A deckbuilder where every card is also a key. Play them in the right order to crack each enemy's code and breach the system."
   },
   {
     title: "Pulse Runner",
@@ -201,7 +201,7 @@ window.GAMES = [
     genre: "3D",
     image: "games/skyline-drone/cover.jpg",
     clip: "games/skyline-drone/clip.mp4",
-    description: "Fly a delivery drone through a 3D neon city. Take jobs, race through rings, and upgrade your drone."
+    description: "Fly a cargo drone around an open 3D city. Deliver parcels, dodge police drones and win 12 ring races."
   },
   {
     title: "Scrapforge Arena",
@@ -210,7 +210,7 @@ window.GAMES = [
     genre: "Strategy",
     image: "games/scrapforge-arena/cover.jpg",
     clip: "games/scrapforge-arena/clip.mp4",
-    description: "Build a battle bot from scrap, then watch it fight in the arena. League, garage, shop and 2-player duels."
+    description: "Build a 3D battle bot, drive it into the arena, and keep a part you tear off the loser. League, endless rumble and 2 players."
   },
   {
     title: "Vault Pinball",
@@ -246,7 +246,7 @@ window.GAMES = [
     genre: "Idle Tycoon",
     image: "games/orbital-fortune/cover.jpg",
     clip: "games/orbital-fortune/clip.mp4",
-    description: "Space idle tycoon. Buy generators, collect pets and rebirth through three prestige layers."
+    description: "Fill the sky with satellites and sweep your beam across them to chain payouts. Collect an animal crew, chase off saucers and warp from world to world."
   },
   {
     title: "Rotfall: Wasteland Survival",
@@ -263,7 +263,17 @@ window.GAMES = [
     category: "Arcade",
     genre: "Snake Arena",
     image: "games/wiggle-wilds/cover.jpg",
+    clip: "games/wiggle-wilds/clip.mp4",
     description: "Slither, snack, survive. Grow your snake on fruit, boost past rivals and top the leaderboard."
+  },
+  {
+    title: "Openlane",
+    folder: "openlane",
+    category: "Racing",
+    genre: "Traffic Racer",
+    image: "games/openlane/cover.jpg",
+    clip: "games/openlane/clip.mp4",
+    description: "Endless 3D highway driving. Pick a car and a setting, weave through five lanes of traffic and build a multiplier with close passes."
   },
   {
     title: "Offshore",
@@ -289,6 +299,7 @@ window.GAMES = [
     category: "Racing",
     genre: "Drift Racing",
     image: "games/momiji-pass/cover.jpg",
+    clip: "games/momiji-pass/clip.mp4",
     description: "Drift a mountain pass in autumn. Chain slides through hairpins, chase rivals and race lap after lap, or take a free drive."
   },
   {
@@ -297,6 +308,7 @@ window.GAMES = [
     category: "Racing",
     genre: "Rally Racing",
     image: "games/frostline-rally/cover.jpg",
+    clip: "games/frostline-rally/clip.mp4",
     description: "Snow rally in an orange 80s rally car against three rivals on forest stages with jumps, hairpins and a frozen lake, with co-driver pace notes."
   },
   {
@@ -305,6 +317,7 @@ window.GAMES = [
     category: "Adventure",
     genre: "Fishing",
     image: "games/lupine-lake/cover.jpg",
+    clip: "games/lupine-lake/clip.mp4",
     description: "Cast a line on a quiet mountain lake at golden hour. Catch fish, upgrade your rod and lures, and fill your journal."
   }
 ];

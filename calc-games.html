@@ -1,121 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculator Games | Playverse</title>
-  <meta name="theme-color" content="#05060d">
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=3">
-  <link rel="stylesheet" href="assets/style.css?v=11">
-  <style>
-    .intro { color: var(--muted); max-width: 640px; margin: 4px 0 16px; }
-    .thumb.calc-thumb { font-size: 4rem; display: grid; place-items: center; }
-    .thumb.calc-shot { display: block; background: #000; font-size: 0; }
-    .thumb.calc-shot img { width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: pixelated; }
-    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
-    .badge { font-family: var(--mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; border: 1px solid; }
-    .badge.both { color: #ffd54a; border-color: #ffd54a; }
-    .badge.ce { color: var(--cyan); border-color: var(--cyan); }
-    .badge.evo { color: var(--green); border-color: var(--green); }
-    .badge.jb { color: var(--magenta); border-color: var(--magenta); }
-    .card .by { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator Games | Playverse</title>
+<meta name="theme-color" content="#05060d">
+<link rel="icon" type="image/png" href="assets/favicon.png?v=3">
+<link rel="stylesheet" href="assets/simple.css?v=2">
 <script data-goatcounter="https://maker62629.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-  <canvas id="stars" aria-hidden="true"></canvas>
-
-  <header>
-    <nav class="wrap">
-      <a href="index.html" class="logo"><img src="assets/logo.png?v=4" alt=""><b>Play<span>verse</span></b></a>
-      <div class="nav-links">
-        <a href="index.html#calculator">back to space</a>
-      </div>
-    </nav>
-  </header>
-
-  <main class="wrap">
-    <section class="market-top">
-      <div class="controls">
-        <div class="title">
-          <div class="section-label">// calculator stash</div>
-          <h2>Calculator Games</h2>
-        </div>
-      </div>
-      <p class="intro">Games for the TI-84 Plus CE and the TI-84 Evo. Pick a game, plug in your calculator, and send it straight from this page.</p>
-      <div class="filters" id="filters"></div>
-      <div class="grid" id="grid"></div>
-    </section>
-  </main>
-
-  <footer>
-    <span class="x">Playverse</span> // &copy; <span id="year"></span>
-    <button type="button" class="copy-link" id="copyLink">copy link</button>
-  </footer>
-
-  <script src="assets/calc-catalog.js?v=3"></script>
-  <script>
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const games = window.CALC_GAMES;
-    const fits = (g, f) => f === "all" || (f === "both" && g.ce && g.evo) || (f === "ce" && g.ce) || (f === "evo" && g.evo);
-    const FILTERS = [
-      { id: "all", name: "All" },
-      { id: "both", name: "Both" },
-      { id: "ce", name: "TI-84 Plus CE" },
-      { id: "evo", name: "TI-84 Evo" }
-    ];
-    let active = "all";
-    try { const saved = localStorage.getItem("calcFilter"); if (FILTERS.some(f => f.id === saved)) active = saved; } catch (e) {}
-
-    const filtersEl = document.getElementById("filters");
-    FILTERS.forEach(f => {
-      const chip = document.createElement("button");
-      chip.className = "chip" + (f.id === active ? " active" : "");
-      chip.innerHTML = esc(f.name) + "<small>" + games.filter(g => fits(g, f.id)).length + "</small>";
-      chip.addEventListener("click", () => {
-        active = f.id;
-        try { localStorage.setItem("calcFilter", active); } catch (e) {}
-        document.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === chip));
-        render();
-      });
-      filtersEl.appendChild(chip);
-    });
-
-    function badges(g) {
-      let b = "";
-      if (g.ce && g.evo) b += '<span class="badge both">BOTH</span>';
-      else if (g.ce) b += '<span class="badge ce">PLUS CE</span>';
-      else b += '<span class="badge evo">EVO</span>';
-      if (g.ce && g.ce.type === "c") b += '<span class="badge jb">JAILBREAK ON OS 5.5+</span>';
-      return b;
-    }
-
-    function render() {
-      const grid = document.getElementById("grid");
-      grid.innerHTML = "";
-      games.filter(g => fits(g, active)).forEach((g, i) => {
-        const card = document.createElement("a");
-        card.className = "card";
-        card.href = "calc-game.html?g=" + encodeURIComponent(g.id);
-        card.innerHTML = `
-          <span class="lot">CALC #${String(i + 1).padStart(2, "0")}</span>
-          ${g.shot
-            ? `<div class="thumb calc-shot"><img loading="lazy" decoding="async" alt="${esc(g.title)} gameplay" src="${esc(g.shot)}"></div>`
-            : `<div class="thumb calc-thumb" style="background:radial-gradient(circle at 50% 40%, ${g.ce && g.evo ? "#ffd54a44" : g.ce ? "#2bc4ff44" : "#ffe9b844"}, #000 75%)">${g.emoji}</div>`}
-          <div class="card-body">
-            <div class="badges">${badges(g)}</div>
-            <h3>${esc(g.title)}</h3>
-            <p>${esc(g.desc)}</p>
-            <div class="by">by ${esc(g.by)}</div>
-            <span class="grab">Get it →</span>
-          </div>`;
-        grid.appendChild(card);
-      });
-    }
-    render();
-    document.getElementById("year").textContent = new Date().getFullYear();
-  </script>
-  <script src="assets/copylink.js?v=1"></script>
-  <script src="assets/stars.js?v=1"></script>
+<canvas id="stars" aria-hidden="true"></canvas>
+<header class="top"><a class="logo" href="index.html">Playverse</a><a class="back" href="index.html#menu">← Back</a></header>
+<main>
+  <div class="bar"><h2>Calculator Games</h2><input id="search" type="search" placeholder="Search games" aria-label="Search games"></div>
+  <p style="color:var(--muted);margin-bottom:18px">Games for the TI-84 Plus CE and TI-84 Evo. Pick one to send it to your calculator.</p>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>Playverse</footer>
+<script src="assets/calc-catalog.js?v=3"></script>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const grid=document.getElementById("grid"),searchEl=document.getElementById("search");
+function render(){
+  const q=searchEl.value.trim().toLowerCase();
+  const list=window.CALC_GAMES.filter(g=>g.title.toLowerCase().includes(q));
+  grid.innerHTML=list.length?list.map((g,i)=>`<a style="animation-delay:${Math.min(i,24)*35}ms" class="tile shot" href="calc-game.html?g=${encodeURIComponent(g.id)}"><div class="pic">${g.shot?`<img loading="lazy" decoding="async" alt="" src="${esc(g.shot)}">`:`<div style="font-size:3rem;display:grid;place-items:center;height:100%">${g.emoji||""}</div>`}</div><b>${esc(g.title)}</b></a>`).join(""):'<p class="empty">No games match that.</p>';
+}
+searchEl.addEventListener("input",render);render();
+</script>
+<script src="assets/stars.js?v=1"></script>
 </body>
 </html>

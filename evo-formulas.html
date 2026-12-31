@@ -38,9 +38,9 @@
 
   <header>
     <nav class="wrap">
-      <a href="index.html" class="logo"><img src="assets/logo.png?v=4" alt=""><b>Play<span>verse</span></b></a>
+      <a href="index.html" class="logo"><b>Play<span>verse</span></b></a>
       <div class="nav-links">
-        <a href="index.html#formulas">back to space</a>
+        <a href="index.html#menu">back</a>
       </div>
     </nav>
   </header>
@@ -48,11 +48,11 @@
   <main class="wrap f-main">
     <div class="section-label">// ti-84 evo</div>
     <h2>Evo Formulas</h2>
-    <p class="lead">Formula programs for the TI-84 Evo. Plug in your calculator, press Send, and it's on your calc.</p>
+    <p class="lead">Formula programs for the TI-84 Evo. Sending them to a calculator is coming soon.</p>
 
     <div class="warn" id="nosupport" hidden>This browser can't send to a calculator. Use <b>Chrome</b> or <b>Edge</b> on a computer, or download the file and send it with TI Connect Evo.</div>
 
-    <div class="howto">
+    <div class="howto" hidden>
       <ol>
         <li>Plug the TI-84 Evo into this computer and turn it on.</li>
         <li>Press <b>Send</b> on a formula. The first time, pick your calculator in the pop-up and press <b>Connect</b>.</li>
@@ -75,6 +75,7 @@
   <script>
     // The formulas are listed in assets/formulas-list.js
     const FORMULAS = window.FORMULAS;
+    const LOCKED = true;   // set to false to turn on Send and Download
 
     // ----- You don't need to edit below this line -----
     document.getElementById("year").textContent = new Date().getFullYear();
@@ -101,7 +102,8 @@
       const btn = card.querySelector(".send");
       const status = card.querySelector(".fstatus");
       const say = (msg, cls) => { status.textContent = msg; status.className = "fstatus" + (cls ? " " + cls : ""); };
-      if (!supported) btn.disabled = true;
+      if (!supported || LOCKED) btn.disabled = true;
+      if (LOCKED) { card.querySelector("a").remove(); btn.textContent = "Coming soon"; }
 
       btn.addEventListener("click", async () => {
         if (busy) return say("Wait for the other send to finish.", "err");
