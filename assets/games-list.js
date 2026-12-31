@@ -138,7 +138,7 @@ window.GAMES = [
     genre: "Stealth",
     image: "games/ghost-protocol/cover.jpg",
     clip: "games/ghost-protocol/clip.mp4",
-    description: "Top-down heist game. Sneak past guards and cameras, use gadgets, crack vaults across 15 jobs."
+    description: "3D stealth heists. Slip past vision cones, hide in lockers, slow down time and crack the vault in 15 jobs, then take on endless contracts."
   },
   {
     title: "Circuit Siege",
@@ -192,7 +192,7 @@ window.GAMES = [
     genre: "Platformer",
     image: "games/flipside-courier/cover.jpg",
     clip: "games/flipside-courier/clip.mp4",
-    description: "Gravity-flipping platformer. Carry the package to the exit, collect hidden chips, and build your own levels."
+    description: "Flip gravity and the whole room turns with you. Deliver the package, find hidden chips, run endless shifts and build your own levels."
   },
   {
     title: "Skyline Drone",
@@ -255,7 +255,7 @@ window.GAMES = [
     genre: "Zombie Shooter",
     image: "games/rotfall-wasteland-survival/cover.jpg",
     clip: "games/rotfall-wasteland-survival/clip.mp4",
-    description: "First-person zombie wave survival. 20 waves or endless, three zones, ten weapons, bosses and workshop upgrades."
+    description: "First-person zombie survival. Build walls, traps and turrets by day and defend your generator at night, or fight through 20 waves and endless mode."
   },
   {
     title: "Wiggle Wilds: Overgrown",
