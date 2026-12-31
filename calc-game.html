@@ -73,7 +73,7 @@
   </header>
 
   <main class="wrap calc-main" id="main">
-    <a class="back" id="back" href="index.html#calculator">← back to space</a>
+    <a class="back" id="back" href="calc-games.html">← back</a>
     <div class="game">
       <div class="ico" id="ico"></div>
       <div>
@@ -200,7 +200,7 @@
         $("shot").hidden = false;
         $("ico").style.display = "none";
       }
-      $("back").href = "index.html#calc-" + g.id;   // back to this game's planet
+      $("back").href = "calc-games.html";
       $("title").textContent = g.title;
       $("desc").textContent = g.desc;
       $("controls").textContent = "Controls: " + g.controls;
