@@ -66,7 +66,7 @@ window.GAMES = [
     genre: "Sandbox",
     image: "games/blockhaven/cover.jpg",
     clip: "games/blockhaven/clip.mp4",
-    description: "Dig down, build up and survive the night in an endless block world."
+    description: "Dig, build a home around your hearth, and hold it when the Hollow come at night. Your old worlds still load."
   },
   {
     title: "The Deep Earth Corporate Bunker",
