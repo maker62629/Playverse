@@ -108,3 +108,9 @@ body.menu #menu{display:flex}
 [data-level=menu] :is(#back,#where,#find,#mark){display:none}
 @media (prefers-reduced-motion:reduce){#menu>*{animation-duration:.01s;animation-delay:0s}}
 #find{display:none!important}
+/* after Enter: the galaxy keeps turning, blurred, behind the buttons (a cheap picture, so slow machines stay smooth) */
+#bgblur{position:fixed;inset:0;z-index:1;overflow:hidden;background:#05060d;opacity:0;pointer-events:none;transition:opacity 2s}
+#bgblur i{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:url(galaxy-blur.jpg) center/cover;animation:spinbg 240s linear infinite}
+body.blurbg #bgblur{opacity:1}
+@keyframes spinbg{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#bgblur i{animation:none}}
