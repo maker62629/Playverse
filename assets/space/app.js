@@ -296,11 +296,12 @@ function card(s, y, it) {
   return `${pic}<div class="body"><h2>${esc(it.name)}</h2><div class="tag">${esc(it.tag)}</div><p>${esc(it.text)}</p>${more}${step ? `<div class="acts">${step}</div>` : ''}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) { if ($('atlas').open) $('atlas').close(); nav(b.dataset.h); } });
-const goMenu = () => { document.body.dataset.level = 'menu'; document.body.classList.add('menu'); history.replaceState(null, '', '#menu'); };
+let frozen = false;
+const goMenu = () => { document.body.dataset.level = 'menu'; document.body.classList.add('menu'); history.replaceState(null, '', '#menu'); setTimeout(() => { document.body.classList.add('blurbg'); setTimeout(() => { frozen = true; }, 2200); }, calm.matches ? 0 : 1500); };
 $('enter').onclick = () => { if (!gl || calm.matches) { goMenu(); return; } anim.dir = 1; anim.go = true; warpU.a.value.set('#16306a').lerp(col('#bfe6ff'), .6); $('flash').style.background = 'radial-gradient(circle,#fff6e4,#16306a 75%)';
   fly({ x: 9, y: -5, z: 6 }, 1.1, ease.i, () => { anim.go = false; view = { x: 9, y: -5, z: D * 1.7 }; goMenu(); fly({ x: 0, y: 0, z: D * .62 }, 2.2, ease.o); }); };
 $('classified').onclick = function () { this.querySelector('small').textContent = '🔒 a new section is being set up'; };
-if (location.hash === '#menu') { document.body.dataset.level = 'menu'; document.body.classList.add('menu'); } $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+if (location.hash === '#menu') { document.body.dataset.level = 'menu'; document.body.classList.add('menu', 'blurbg'); frozen = true; } $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
 function step(d) { const y = SECTIONS[at.sec].systems; if (at.item) { const l = y[at.sys].items; if (at.sec !== 'hub') nav(l[(l.findIndex(i => i.id === at.item) + d + l.length) % l.length].hash); return; } const n = at.sys + d; if (y.length > 1 && y[n]) nav(y[n].hash); }
 
 const LISTS = ['games', 'calculator', 'formulas'];
@@ -357,7 +358,7 @@ function frame(dt) {
       if (Y.sunEl) { const [x, y] = pr(Y.sun.position, Y.cy - Y.sr * U * 1.25); put(Y.sunEl, x, y, lab && H >= 520 && x > -60 && x < W + 60 && !(W < 480 && Y.n > 5)); }
       for (const P of Y.planets) { const [x, y, s] = pr(P.root.position, P.root.position.y); const on = lab && x > -80 && x < W + 80; put(P.el, x, y, on); if (on) { const r = (P.r * s * (P.it.hole ? 1.35 : P.ring && P.home ? 1.15 : 1)).toFixed(0); if (P.lr !== r) { P.lr = r; P.el.style.setProperty('--r', r + 'px'); } } } });
     if (at.sec !== 'hub') labels.style.setProperty('--lw', (W < 600 ? 112 : 170) + 'px'); else labels.style.setProperty('--lw', '220px'); }
-  gl.render(scene, cam);
+  if (!frozen) gl.render(scene, cam);
 }
 /* The halo and ring shaders read a planet's centre in world space. */
 const fixCentres = () => { for (const k in built) for (const Y of built[k].sys) for (const P of Y.planets) P.root.traverse(o => { const u = o.material && o.material.uniforms; if (u && u.uC) { P.wc = P.wc || new T.Vector3(); u.uC.value = P.wc; } }); };

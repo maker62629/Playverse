@@ -83,3 +83,13 @@ main,.top{animation:pgIn .7s cubic-bezier(.2,.9,.2,1) both}
 .btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 0 28px #ffe9b855}
 .btn{transition:transform .2s,box-shadow .2s}
 @media (prefers-reduced-motion:reduce){#stars,main,.top,.tile,.gp .clip{animation:none}}
+.gp .ghead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 16px}
+.gp .ghead h2{margin:0 0 2px}
+.gp .clip{aspect-ratio:16/10}
+.gp p{margin:16px 0 0}
+/* blurred galaxy turning slowly behind every section page */
+#bgblur{position:fixed;inset:0;z-index:0;overflow:hidden;background:#05060d;pointer-events:none}
+#bgblur i{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:url(space/galaxy-blur.jpg) center/cover;animation:spinbg 240s linear infinite;opacity:.9}
+@keyframes spinbg{to{transform:rotate(360deg)}}
+#stars{z-index:0;animation:none!important}
+@media (prefers-reduced-motion:reduce){#bgblur i{animation:none}}
