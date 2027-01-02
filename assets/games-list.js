@@ -289,8 +289,8 @@ window.GAMES = [
     folder: "offshore",
     category: "Action",
     genre: "Surfing",
-    image: "games/offshore/cover.jpg",
-    clip: "games/offshore/clip.mp4?v=2",
+    image: "games/offshore/cover.jpg?v=3",
+    clip: "games/offshore/clip.mp4?v=3",
     description: "Carve a giant teal wave at golden hour, launch off the lip, spin, flip and grab the board in the air, and ride through barrels for points."
   },
   {
@@ -328,5 +328,14 @@ window.GAMES = [
     image: "games/lupine-lake/cover.jpg",
     clip: "games/lupine-lake/clip.mp4?v=2",
     description: "Cast a line on a quiet mountain lake at golden hour. Catch fish, upgrade your rod and lures, and fill your journal."
+  },
+  {
+    title: "Upstream",
+    folder: "upstream",
+    category: "Action",
+    genre: "Racing Biology",
+    image: "games/upstream/cover.jpg",
+    clip: "games/upstream/clip.mp4",
+    description: "Steer one cell through five stages of the human reproductive tract, pick your path at the forks, boost with hyperactivation and race 110 rivals to the egg. Real biology, glowing microscope look."
   }
 ];
