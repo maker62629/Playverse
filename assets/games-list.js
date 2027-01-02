@@ -280,8 +280,8 @@ window.GAMES = [
     folder: "offshore",
     category: "Action",
     genre: "Surfing",
-    image: "games/offshore/cover.jpg",
-    clip: "games/offshore/clip.mp4?v=2",
+    image: "games/offshore/cover.jpg?v=3",
+    clip: "games/offshore/clip.mp4?v=3",
     description: "Carve a giant teal wave at golden hour, launch off the lip, spin, flip and grab the board in the air, and ride through barrels for points."
   },
   {
