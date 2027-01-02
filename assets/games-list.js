@@ -105,6 +105,15 @@ window.GAMES = [
     description: "Low-poly 3D Formula racing. Pick a team, set your laps and chase lap records on every track."
   },
   {
+    title: "Halcyon Gorge",
+    folder: "halcyon-gorge",
+    category: "Arcade",
+    genre: "Arcade",
+    image: "games/halcyon-gorge/cover.jpg",
+    clip: "games/halcyon-gorge/clip.mp4",
+    description: "Tap to flap a kingfisher through gaps in ruined stone columns above a turquoise river gorge. One button, one point per gate."
+  },
+  {
     title: "Kanjo Cut Up",
     folder: "kanjo-cut-up",
     category: "Racing",
